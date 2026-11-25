@@ -1,0 +1,212 @@
+@use '../abstracts' as *;
+
+.detalle {
+  padding-block: 1.5rem 3.5rem;
+
+  &__producto {
+    display: grid;
+    gap: 2rem;
+    align-items: start;
+
+    @include respond(lg) {
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+    }
+  }
+}
+
+// ---------- Galería ----------
+.galeria {
+  display: grid;
+  gap: .75rem;
+
+  &__principal {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: $radio-xl;
+    background: $crema;
+
+    .huella { width: 28%; }
+    &.is-cambiando .huella { animation: entrar 400ms $curva; }
+  }
+
+  &__miniaturas {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: .75rem;
+  }
+
+  &__mini {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: $radio-lg;
+    background: $crema;
+    transition: border-color $duracion ease, transform $duracion $curva;
+
+    .huella { width: 35%; }
+    &:hover { transform: translateY(-3px); }
+    &.is-activa { border-color: $ciruela; background: #fff; }
+  }
+}
+
+// ---------- Ficha ----------
+.ficha {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .75rem;
+
+  @include respond(lg) {
+    position: sticky;
+    top: 8.5rem;
+  }
+
+  &__categoria {
+    margin: 0;
+    font-size: .8rem;
+    color: $tinta-suave;
+  }
+
+  &__titulo {
+    margin: 0;
+    @include fluid-type(24px, 32px);
+  }
+
+  &__precio {
+    margin: .25rem 0 0;
+    font-family: $fuente-titulos;
+    font-weight: 600;
+    color: $ciruela-700;
+    @include fluid-type(30px, 40px);
+  }
+
+  &__descripcion {
+    margin: 0;
+    color: $tinta-suave;
+    max-width: 34rem;
+  }
+
+  &__presentaciones {
+    legend {
+      font-size: .875rem;
+      font-weight: 800;
+      margin-bottom: .5rem;
+      span { font-weight: 600; color: $tinta-suave; }
+    }
+  }
+
+  &__compra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    margin-top: .25rem;
+  }
+
+  &__delivery {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: .25rem 0 0;
+    padding: .65rem 1rem;
+    border-radius: $radio;
+    background: $naranja-claro;
+    font-size: .85rem;
+    font-weight: 600;
+
+    .bi { color: $ciruela; font-size: 1.1rem; }
+    &.is-actualizado { animation: resaltar 900ms ease; }
+  }
+}
+
+// Botón de presentación (kilo / saco…)
+.presentacion {
+  padding: .4rem .9rem;
+  border: 1px solid $borde;
+  border-radius: $radio-sm;
+  background: #fff;
+  color: $tinta;
+  font-size: .8rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color $duracion ease, background $duracion ease;
+
+  &:hover { border-color: $ciruela-400; color: $ciruela-700; }
+  &.is-actual {
+    border-color: $ciruela;
+    background: $ciruela-100;
+    color: $ciruela-700;
+  }
+}
+
+// Selector de cantidad − 1 +
+.cantidad {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid $borde;
+  border-radius: $radio-pill;
+  background: #fff;
+
+  &__btn {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: $tinta;
+    transition: background $duracion ease;
+    &:hover { background: $ciruela-100; }
+  }
+
+  &__valor {
+    width: 2.5rem;
+    border: 0;
+    background: transparent;
+    text-align: center;
+    font-weight: 700;
+    -moz-appearance: textfield;
+    appearance: textfield;
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  }
+}
+
+// Corazón de favoritos
+.favorito {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid $borde;
+  border-radius: 50%;
+  background: #fff;
+  color: $ciruela;
+  transition: transform $duracion $curva, background $duracion ease;
+
+  &:hover { transform: scale(1.08); }
+  &.is-activo {
+    background: $ciruela-100;
+    border-color: $ciruela-400;
+    .bi { animation: latido 500ms $curva; }
+  }
+}
+
+.rejilla-productos--4 {
+  @include respond(xl) { grid-template-columns: repeat(4, 1fr); }
+}
+
+@keyframes latido {
+  0%, 100% { transform: scale(1); }
+  40%      { transform: scale(1.4); }
+}
+
+@keyframes resaltar {
+  0%   { box-shadow: 0 0 0 0 rgba($naranja, .6); }
+  100% { box-shadow: 0 0 0 .75rem rgba($naranja, 0); }
+}
