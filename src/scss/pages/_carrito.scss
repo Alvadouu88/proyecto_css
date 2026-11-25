@@ -33,7 +33,7 @@
   @include respond(md) { padding: 1.5rem; }
 
   &__titulo {
-    float: none; // las <legend> de Bootstrap flotan
+    // En <legend>, Bootstrap usa float: left + width: 100% para que quede dentro del borde
     width: 100%;
     margin-bottom: 1rem;
     font-family: $fuente-titulos;

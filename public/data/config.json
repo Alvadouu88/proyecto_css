@@ -3,12 +3,68 @@
   "costoDelivery": 5,
   "costoPorEntregaMembresia": 5,
   "entregasPorMes": 2,
-  "ejemploMembresia": { "texto": "Ejemplo: perro adulto de 12 kg", "precio": 96.4, "detalle": "al mes · alimento regular" },
+  "ejemploMembresia": {
+    "texto": "Ejemplo: perro adulto de 12 kg",
+    "precio": 96.4,
+    "detalle": "al mes · alimento regular"
+  },
   "contacto": {
     "whatsapp": "9XX XXX XXX",
     "whatsappLink": "https://wa.me/51900000000",
     "direccion": "Tablada de Lurín, Villa María del Triunfo",
     "horario": "Lun a Sáb: 8:00 a.m. – 8:00 p.m."
   },
-  "pagos": ["Yape", "Plin", "Efectivo contra entrega"]
+  "pagos": [
+    "Yape",
+    "Plin",
+    "Efectivo contra entrega"
+  ],
+  "membresia": {
+    "diasPorMes": 30,
+    "diasEntreEntregas": 15,
+    "tipos": {
+      "basico": {
+        "nombre": "Básico",
+        "precioKg": 6.5,
+        "nota": "Nutrición esencial"
+      },
+      "regular": {
+        "nombre": "Regular",
+        "precioKg": 9.0,
+        "nota": "El más elegido"
+      },
+      "premium": {
+        "nombre": "Premium",
+        "precioKg": 15.0,
+        "nota": "Ingredientes selectos"
+      }
+    },
+    "racionPorTamano": {
+      "pequeno": 0.035,
+      "mediano": 0.025,
+      "grande": 0.02
+    },
+    "etapas": {
+      "cachorro": {
+        "nombre": "Cachorro",
+        "factor": 1.5,
+        "hastaMeses": 11
+      },
+      "adulto": {
+        "nombre": "Adulto",
+        "factor": 1.0,
+        "hastaMeses": 84
+      },
+      "senior": {
+        "nombre": "Senior",
+        "factor": 0.9,
+        "hastaMeses": 999
+      }
+    },
+    "premiosPorTamano": {
+      "pequeno": 3.6,
+      "mediano": 5.4,
+      "grande": 7.2
+    }
+  }
 }

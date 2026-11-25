@@ -1,0 +1,180 @@
+@use 'sass:list';
+@use '../abstracts' as *;
+
+.membresia {
+  padding-block: 2rem 3.5rem;
+
+  &__titulo { margin-bottom: .25rem; }
+  &__subtitulo { color: $tinta-suave; margin-bottom: 1.5rem; }
+}
+
+// ---------- Tarjetas de opción (radio) reutilizables ----------
+.opciones-tarjeta {
+  display: grid;
+  gap: .75rem;
+
+  &--2 { @include respond(sm) { grid-template-columns: repeat(2, 1fr); } }
+  &--3 { @include respond(sm) { grid-template-columns: repeat(3, 1fr); } }
+}
+
+.opcion {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .85rem 1rem;
+  border: 1px solid $borde;
+  border-radius: $radio;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color $duracion ease, background $duracion ease, transform $duracion $curva, box-shadow $duracion ease;
+
+  // El radio real queda accesible pero invisible; la tarjeta es la parte visual
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:hover { border-color: $ciruela-400; transform: translateY(-2px); }
+
+  &:has(input:checked) {
+    border-color: $ciruela;
+    background: $ciruela-100;
+    box-shadow: inset 0 0 0 1px $ciruela;
+  }
+  &:has(input:focus-visible) { @include focus-ring; }
+
+  &__icono {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    .huella { width: 1.3rem; }
+  }
+
+  @each $especie, $c in (perro: ($naranja-claro, $naranja), gato: ($ciruela-100, $ciruela)) {
+    &--#{$especie} &__icono {
+      background: list.nth($c, 1);
+      .huella { fill: list.nth($c, 2); }
+    }
+  }
+  &:has(input:checked) &__icono { background: #fff; }
+
+  &__texto {
+    display: grid;
+    gap: .1rem;
+    min-width: 0;
+
+    strong { font-size: .9rem; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+    small { font-size: .72rem; color: $tinta-suave; }
+    .estado--confirmado { font-size: .65rem; padding: .1rem .5rem; }
+  }
+
+  &--tipo {
+    align-items: flex-start;
+    padding: 1rem;
+  }
+  &__nombre { font-family: $fuente-titulos; font-size: 1.15rem !important; font-weight: 600; }
+  &--tipo:has(input:checked) &__nombre { color: $ciruela-700; }
+  &__precio { font-weight: 800; font-size: .85rem; }
+}
+
+.aviso-sesion {
+  margin: 0 0 1rem;
+  padding: .65rem .9rem;
+  border-radius: $radio;
+  background: $ciruela-100;
+  color: $ciruela-700;
+  font-size: .85rem;
+
+  a { font-weight: 800; }
+}
+
+.entregas {
+  display: flex;
+  gap: .6rem;
+  align-items: center;
+  margin: 1.25rem 0 0;
+  padding: .75rem 1rem;
+  border-radius: $radio;
+  background: $naranja-claro;
+  font-size: .85rem;
+
+  .bi { color: $ciruela; }
+}
+
+// ---------- Detalle del cálculo ----------
+.resumen-membresia {
+  display: grid;
+  gap: 1rem;
+
+  @include respond(lg) {
+    position: sticky;
+    top: 8.5rem;
+  }
+}
+
+.calculo {
+  margin: 0;
+  font-size: .82rem;
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: .4rem;
+    animation: entrar 300ms ease both;
+  }
+
+  // Cada fila aparece un poco después que la anterior
+  @for $i from 1 through 7 {
+    > div:nth-child(#{$i}) { animation-delay: #{$i * 40}ms; }
+  }
+
+  dt { font-weight: 600; color: $tinta-suave; }
+  dd { margin: 0; font-weight: 800; text-align: right; white-space: nowrap; }
+
+  &__separador {
+    margin-top: .4rem;
+    padding-top: .8rem !important;
+    border-top: 1px solid $borde;
+  }
+
+  &__total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: .75rem 0 1rem;
+    padding-top: .9rem;
+    border-top: 1px solid $borde;
+
+    span { font-family: $fuente-titulos; font-weight: 600; font-size: 1.05rem; }
+    strong {
+      font-family: $fuente-titulos;
+      font-weight: 700;
+      font-size: 1.9rem;
+      color: $ciruela-700;
+      font-variant-numeric: tabular-nums; // los dígitos no "bailan" al animar
+    }
+  }
+}
+
+.pulso { animation: pulso 500ms $curva; }
+
+.nota-membresia {
+  margin: 0;
+  padding: 1rem 1rem 1rem 2rem;
+  border-radius: $radio-lg;
+  background: $naranja-claro;
+  font-size: .75rem;
+  color: $tinta-suave;
+
+  li + li { margin-top: .4rem; }
+}
+
+@keyframes pulso {
+  50% { transform: scale(1.08); }
+}

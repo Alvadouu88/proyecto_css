@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calcula y contrata la membresía DancyPet: alimento y premios para tu mascota con 2 entregas al mes.">
   <title>Membresía | DancyPet · La casa de la mascota</title>
   <link rel="icon" href="img/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,10 +13,124 @@
 </head>
 <body>
   <header id="cabecera"></header>
-  <main id="contenido" class="container py-5">
-    <h1 class="reveal">Membresía</h1>
-    <p class="lema reveal reveal--1">La casa de la mascota</p>
+
+  <main id="contenido" class="container membresia">
+    <h1 class="membresia__titulo">Contrata la membresía de tu mascota</h1>
+    <p class="membresia__subtitulo">Pago mensual con 2 entregas al mes (cada 15 días). El precio se calcula automáticamente.</p>
+
+    <form id="formMembresia" class="compra__distribucion" novalidate>
+      <div class="compra__pasos">
+        <!-- 1. Mascota -->
+        <fieldset class="panel">
+          <legend class="panel__titulo">1. Elige a tu mascota</legend>
+
+          <!-- Con sesión: mascotas registradas -->
+          <div class="opciones-tarjeta opciones-tarjeta--2" id="listaMascotas" role="radiogroup" aria-label="Mascota"></div>
+
+          <!-- Sin sesión: datos para simular -->
+          <div id="simulador" hidden>
+            <p class="aviso-sesion">
+              <i class="bi bi-info-circle" aria-hidden="true"></i>
+              Simula el precio con los datos de tu mascota. Para contratar,
+              <a href="registro.html?next=membresia.html#login">inicia sesión</a>.
+            </p>
+            <div class="row g-3">
+              <div class="col-6 col-md-3">
+                <label for="simEspecie" class="form-label">Especie</label>
+                <select id="simEspecie" class="form-select" data-sim="especie">
+                  <option value="perro">Perro</option>
+                  <option value="gato">Gato</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label for="simTamano" class="form-label">Tamaño</label>
+                <select id="simTamano" class="form-select" data-sim="tamano">
+                  <option value="pequeno">Pequeño</option>
+                  <option value="mediano" selected>Mediano</option>
+                  <option value="grande">Grande</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label for="simEdad" class="form-label">Edad (meses)</label>
+                <input id="simEdad" type="number" class="form-control" value="36" min="1" max="300" data-sim="edadMeses">
+              </div>
+              <div class="col-6 col-md-3">
+                <label for="simPeso" class="form-label">Peso (kg)</label>
+                <input id="simPeso" type="number" class="form-control" value="12" min="0.2" max="90" step="0.1" data-sim="pesoKg">
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 2. Alimento -->
+        <fieldset class="panel">
+          <legend class="panel__titulo">2. Tipo de alimento</legend>
+          <div class="opciones-tarjeta opciones-tarjeta--3" id="listaTipos" role="radiogroup" aria-label="Tipo de alimento"></div>
+          <label for="producto" class="form-label mt-3">Alimento del catálogo</label>
+          <select id="producto" name="producto" class="form-select" required></select>
+        </fieldset>
+
+        <!-- 3. Entrega y pago -->
+        <fieldset class="panel" id="panelEntrega">
+          <legend class="panel__titulo">3. Entrega y pago</legend>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="fechaInicio" class="form-label">Fecha de inicio</label>
+              <input type="date" id="fechaInicio" name="fechaInicio" class="form-control" required>
+              <div class="invalid-feedback">Elige una fecha desde mañana.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="direccion" class="form-label">Dirección de entrega</label>
+              <input type="text" id="direccion" name="direccion" class="form-control" placeholder="Av. Principal 123" required minlength="6" autocomplete="street-address">
+              <div class="invalid-feedback">Escribe la dirección de entrega.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="metodoPago" class="form-label">Método de pago</label>
+              <select id="metodoPago" name="metodoPago" class="form-select" required>
+                <option value="yape">Yape</option>
+                <option value="plin">Plin</option>
+                <option value="efectivo">Efectivo</option>
+              </select>
+            </div>
+          </div>
+          <p class="entregas" id="entregas"><i class="bi bi-calendar3" aria-hidden="true"></i><span></span></p>
+        </fieldset>
+      </div>
+
+      <!-- Detalle del cálculo -->
+      <aside class="resumen-membresia">
+        <div class="panel">
+          <h2 class="panel__titulo">Detalle del cálculo</h2>
+          <dl class="calculo" id="calculo" aria-live="polite"></dl>
+          <div class="calculo__total">
+            <span>Precio mensual</span>
+            <strong id="precioMensual">S/ 0.00</strong>
+          </div>
+          <button type="submit" class="btn btn-primary w-100" id="btnContratar">Contratar membresía</button>
+        </div>
+        <ul class="nota-membresia">
+          <li>Cambiar de plan, pausar o cancelar se aplica desde el siguiente mes; las entregas ya pagadas se respetan.</li>
+          <li>La ración es referencial y no reemplaza la recomendación de un médico veterinario.</li>
+        </ul>
+      </aside>
+    </form>
   </main>
+
+  <!-- Confirmación -->
+  <div class="modal fade" id="modalMembresia" tabindex="-1" aria-labelledby="membresiaOkTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content confirmacion">
+        <div class="confirmacion__check" aria-hidden="true"><i class="bi bi-check-lg"></i></div>
+        <h2 class="h4" id="membresiaOkTitulo">¡Membresía contratada!</h2>
+        <p id="membresiaOkTexto"></p>
+        <div class="d-grid gap-2">
+          <a href="pedidos.html" class="btn btn-primary">Ver mis membresías</a>
+          <a href="mascotas.html" class="btn btn-outline-primary">Volver a mis mascotas</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <footer id="pie"></footer>
 </body>
 </html>

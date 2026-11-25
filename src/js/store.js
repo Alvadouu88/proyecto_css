@@ -80,6 +80,20 @@ export const mascotas = {
   guardarLista(uid, lista) { guardar(this.clave(uid), lista); },
 };
 
+// Membresías de cada usuario (mismo patrón: se copian de data/membresias.json)
+export const membresias = {
+  clave: (uid) => `membresias:${uid}`,
+  async de(uid, cargarBase) {
+    let lista = leer(this.clave(uid), null);
+    if (!lista) {
+      lista = (await cargarBase()).filter((m) => m.usuarioId === uid);
+      guardar(this.clave(uid), lista);
+    }
+    return lista;
+  },
+  guardarLista(uid, lista) { guardar(this.clave(uid), lista); },
+};
+
 export const favoritos = {
   ids: () => leer('favoritos', []),
   tiene(id) { return this.ids().includes(id); },
