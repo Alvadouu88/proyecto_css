@@ -1,0 +1,177 @@
+@use '../abstracts' as *;
+
+.catalogo {
+  padding-block: 1.5rem 3.5rem;
+
+  &__titulo { margin-bottom: .25rem; }
+
+  &__conteo {
+    color: $tinta-suave;
+    font-size: .9rem;
+    margin-bottom: 1.5rem;
+  }
+
+  // Barra lateral + resultados con CSS Grid desde lg
+  &__distribucion {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+
+    @include respond(lg) { grid-template-columns: 16rem 1fr; }
+  }
+}
+
+// ---------- Migas de pan ----------
+.migas {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 .75rem;
+  font-size: .8rem;
+  color: $tinta-suave;
+
+  li + li::before {
+    content: '›';
+    margin-inline: .4rem;
+  }
+  a { color: inherit; text-decoration: none; &:hover { color: $ciruela-700; text-decoration: underline; } }
+}
+
+// ---------- Filtros ----------
+.filtros {
+  &__titulo {
+    font-size: 1.15rem;
+    margin: 0;
+  }
+
+  &__grupo {
+    margin-bottom: 1.25rem;
+
+    legend {
+      font-size: .9rem;
+      font-weight: 800;
+      margin-bottom: .5rem;
+    }
+  }
+
+  .form-check { margin-bottom: .35rem; }
+  .form-check-label { font-size: .9rem; cursor: pointer; }
+  .form-check-input {
+    cursor: pointer;
+    transition: transform $duracion $curva;
+    &:checked { transform: scale(1.1); }
+  }
+
+  &__cuenta { color: $tinta-suave; font-size: .75rem; }
+
+  &__precio {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    .form-control { min-width: 0; }
+  }
+
+  &__error {
+    margin: .35rem 0 0;
+    font-size: .8rem;
+    color: $rojo;
+  }
+
+  // En escritorio el offcanvas-lg se queda fijo como tarjeta lateral
+  @include respond(lg) {
+    position: sticky;
+    top: 8.5rem;
+    padding: 1.25rem;
+    // Bootstrap pone el offcanvas-lg transparente con !important en escritorio
+    background-color: #fff !important;
+    border: 1px solid $borde;
+    border-radius: $radio-lg;
+
+    .offcanvas-header { padding: 0 0 1rem; }
+    .offcanvas-body { padding: 0; }
+  }
+}
+
+// ---------- Barra de búsqueda y orden ----------
+.barra-herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-bottom: 1.25rem;
+
+  .buscador--catalogo {
+    flex: 1 1 100%;
+    @include respond(md) { flex-basis: 16rem; }
+
+    .form-control { width: 100%; background: #fff; }
+  }
+}
+
+.orden {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-left: auto;
+
+  &__etiqueta { font-size: .85rem; font-weight: 700; white-space: nowrap; }
+  .form-select { border-radius: $radio-pill; font-size: .9rem; }
+}
+
+// ---------- Cuadrícula ----------
+.rejilla-productos--catalogo {
+  min-height: 20rem;
+  transition: opacity 180ms ease, transform 180ms ease;
+
+  @include respond(xl) { grid-template-columns: repeat(3, 1fr); }
+
+  &.actualizando {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.sin-resultados {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  gap: .5rem;
+  padding: 3rem 1rem;
+  text-align: center;
+  border: 2px dashed $borde;
+  border-radius: $radio-lg;
+
+  &__icono {
+    width: 3.5rem;
+    animation: flotar 3s ease-in-out infinite;
+  }
+  p { margin: 0; color: $tinta-suave; }
+}
+
+// ---------- Paginación ----------
+.paginacion {
+  display: flex;
+  justify-content: center;
+  gap: .4rem;
+  list-style: none;
+  padding: 0;
+  margin: 2rem 0 0;
+
+  &__boton {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid $borde;
+    border-radius: $radio-sm;
+    background: #fff;
+    color: $tinta;
+    font-weight: 700;
+    font-size: .85rem;
+    transition: background $duracion ease, color $duracion ease, transform $duracion $curva;
+
+    &:hover:not(:disabled) { border-color: $ciruela-400; transform: translateY(-2px); }
+    &.is-actual { background: $ciruela; border-color: $ciruela; color: #fff; }
+    &:disabled { opacity: .4; }
+  }
+}

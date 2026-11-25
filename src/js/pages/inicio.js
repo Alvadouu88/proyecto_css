@@ -9,7 +9,7 @@ async function pintarCategorias() {
   const categorias = await obtener('categorias');
   document.getElementById('lista-categorias').innerHTML = categorias.map((c, i) => `
     <li class="reveal reveal--${i + 1}">
-      <a class="categoria" href="catalogo.html?animal=${c.id}">
+      <a class="categoria" href="catalogo.html?${c.filtro}">
         <span class="categoria__icono">${huella()}</span>
         ${c.nombre}
       </a>

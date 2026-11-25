@@ -17,8 +17,9 @@
   &__imagen {
     display: grid;
     place-items: center;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 9; // más bajo en celular para ver más productos
     background: $crema;
+    @include respond(sm) { aspect-ratio: 4 / 3; }
 
     img { width: 100%; height: 100%; object-fit: contain; padding: 1rem; }
     .huella { width: 3rem; transition: transform 400ms $curva; }

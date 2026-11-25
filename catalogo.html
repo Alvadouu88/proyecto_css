@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Catálogo de DancyPet: alimento por kilo o en saco, premios, accesorios y ropa para perros, gatos, hámsteres y aves de crianza.">
   <title>Catálogo | DancyPet · La casa de la mascota</title>
   <link rel="icon" href="img/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,10 +13,96 @@
 </head>
 <body>
   <header id="cabecera"></header>
-  <main id="contenido" class="container py-5">
-    <h1 class="reveal">Catálogo</h1>
-    <p class="lema reveal reveal--1">La casa de la mascota</p>
+
+  <main id="contenido" class="container catalogo">
+    <nav aria-label="Ruta de navegación">
+      <ol class="migas">
+        <li><a href="index.html">Inicio</a></li>
+        <li aria-current="page">Catálogo</li>
+      </ol>
+    </nav>
+
+    <h1 class="catalogo__titulo">Catálogo de productos</h1>
+    <p class="catalogo__conteo" id="conteo" aria-live="polite">Cargando productos…</p>
+
+    <div class="catalogo__distribucion">
+      <!-- Filtros: barra lateral en escritorio, panel deslizable en celular (offcanvas-lg) -->
+      <aside class="offcanvas-lg offcanvas-start filtros" tabindex="-1" id="panelFiltros" aria-labelledby="filtrosTitulo">
+        <div class="offcanvas-header">
+          <h2 class="offcanvas-title filtros__titulo" id="filtrosTitulo">Filtros</h2>
+          <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#panelFiltros" aria-label="Cerrar filtros"></button>
+        </div>
+        <div class="offcanvas-body">
+          <form id="formFiltros" class="w-100" novalidate>
+            <fieldset class="filtros__grupo">
+              <legend>Tipo de animal</legend>
+              <div data-opciones="animal"></div>
+            </fieldset>
+
+            <fieldset class="filtros__grupo">
+              <legend>Categoría</legend>
+              <div data-opciones="linea"></div>
+            </fieldset>
+
+            <fieldset class="filtros__grupo">
+              <legend>Presentación</legend>
+              <div data-opciones="formato"></div>
+            </fieldset>
+
+            <fieldset class="filtros__grupo">
+              <legend>Rango de precio</legend>
+              <div class="filtros__precio">
+                <label class="visually-hidden" for="precioMin">Precio mínimo</label>
+                <input class="form-control" type="number" id="precioMin" name="min" min="0" step="1" placeholder="S/ 0" inputmode="decimal">
+                <span aria-hidden="true">–</span>
+                <label class="visually-hidden" for="precioMax">Precio máximo</label>
+                <input class="form-control" type="number" id="precioMax" name="max" min="0" step="1" placeholder="S/ 150" inputmode="decimal">
+              </div>
+              <p class="filtros__error" id="errorPrecio" hidden>El mínimo no puede ser mayor que el máximo.</p>
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary w-100">Aplicar filtros</button>
+            <button type="button" class="btn btn-link w-100 mt-1" data-limpiar>Limpiar filtros</button>
+          </form>
+        </div>
+      </aside>
+
+      <section class="catalogo__resultados" aria-labelledby="catalogo-resultados-titulo">
+        <h2 class="visually-hidden" id="catalogo-resultados-titulo">Resultados</h2>
+
+        <div class="barra-herramientas">
+          <div class="buscador buscador--catalogo">
+            <label for="buscarCatalogo" class="visually-hidden">Buscar por nombre</label>
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input id="buscarCatalogo" type="search" class="form-control" placeholder="Buscar por nombre: «ricocan»" autocomplete="off">
+          </div>
+
+          <button class="btn btn-outline-primary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#panelFiltros" aria-controls="panelFiltros">
+            <i class="bi bi-sliders me-1" aria-hidden="true"></i>Filtros <span class="badge rounded-pill text-bg-naranja" id="numFiltros" hidden></span>
+          </button>
+
+          <div class="orden">
+            <label for="orden" class="orden__etiqueta">Ordenar:</label>
+            <select id="orden" class="form-select">
+              <option value="relevancia">Destacados</option>
+              <option value="precio-asc">Menor precio</option>
+              <option value="precio-desc">Mayor precio</option>
+              <option value="nombre">Nombre (A–Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rejilla-productos rejilla-productos--catalogo" id="listaProductos" aria-busy="true">
+          <div class="cargando"><span class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando productos…</span></span></div>
+        </div>
+
+        <nav aria-label="Páginas del catálogo">
+          <ul class="paginacion" id="paginacion"></ul>
+        </nav>
+      </section>
+    </div>
   </main>
+
   <footer id="pie"></footer>
 </body>
 </html>
