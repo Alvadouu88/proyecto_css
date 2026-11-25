@@ -12,6 +12,15 @@ export const carrito = {
     guardar('carrito', items);
     document.dispatchEvent(new CustomEvent('carrito:cambio'));
   },
+  cambiar(id, cantidad) {
+    const items = this.items().map((i) => (i.id === id ? { ...i, cantidad } : i));
+    guardar('carrito', items);
+    document.dispatchEvent(new CustomEvent('carrito:cambio'));
+  },
+  quitar(id) {
+    guardar('carrito', this.items().filter((i) => i.id !== id));
+    document.dispatchEvent(new CustomEvent('carrito:cambio'));
+  },
   vaciar() {
     guardar('carrito', []);
     document.dispatchEvent(new CustomEvent('carrito:cambio'));
@@ -20,6 +29,21 @@ export const carrito = {
   subtotal(productos) {
     return this.items().reduce((s, i) => s + (productos.find((p) => p.id === i.id)?.precio ?? 0) * i.cantidad, 0);
   },
+};
+
+// Pedidos nuevos del cliente (se suman a los de data/pedidos.json)
+export const pedidos = {
+  locales: () => leer('pedidos', []),
+  agregar(pedido) {
+    guardar('pedidos', [pedido, ...this.locales()]);
+    return pedido;
+  },
+};
+
+// Último dato de entrega usado, para no volver a escribirlo
+export const entrega = {
+  leer: () => leer('entrega', null),
+  guardar: (datos) => guardar('entrega', datos),
 };
 
 export const favoritos = {

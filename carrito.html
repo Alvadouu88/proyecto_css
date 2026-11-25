@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Revisa tu carrito, ingresa tus datos de entrega y paga con Yape, Plin o efectivo.">
   <title>Carrito y pago | DancyPet · La casa de la mascota</title>
   <link rel="icon" href="img/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,10 +13,129 @@
 </head>
 <body>
   <header id="cabecera"></header>
-  <main id="contenido" class="container py-5">
-    <h1 class="reveal">Carrito y pago</h1>
-    <p class="lema reveal reveal--1">La casa de la mascota</p>
+
+  <main id="contenido" class="container compra">
+    <h1 class="compra__titulo">Carrito y pago</h1>
+
+    <ol class="pasos-compra" id="pasosCompra" aria-label="Progreso de la compra">
+      <li data-paso="carrito">1. Carrito</li>
+      <li data-paso="entrega">2. Datos de entrega</li>
+      <li data-paso="pago">3. Pago</li>
+      <li data-paso="confirmacion">4. Confirmación</li>
+    </ol>
+
+    <form id="formCompra" class="compra__distribucion" novalidate>
+      <div class="compra__pasos">
+        <!-- 1. Carrito -->
+        <section class="panel" aria-labelledby="carrito-titulo">
+          <h2 class="panel__titulo" id="carrito-titulo">Tu carrito <span id="carritoCantidad"></span></h2>
+          <ul class="lista-carrito" id="listaCarrito" aria-live="polite">
+            <li class="cargando"><span class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando carrito…</span></span></li>
+          </ul>
+        </section>
+
+        <!-- 2. Datos de entrega -->
+        <fieldset class="panel" id="panelEntrega">
+          <legend class="panel__titulo">Datos de entrega</legend>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="nombre" class="form-label">Nombre completo</label>
+              <input type="text" class="form-control" id="nombre" name="nombre" autocomplete="name" placeholder="María Quispe" required minlength="3">
+              <div class="invalid-feedback">Escribe tu nombre completo.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="telefono" class="form-label">Teléfono</label>
+              <input type="tel" class="form-control" id="telefono" name="telefono" autocomplete="tel" placeholder="987 654 321" required pattern="9\d{2}\s?\d{3}\s?\d{3}" inputmode="numeric">
+              <div class="invalid-feedback">Ingresa un celular de 9 dígitos que empiece con 9.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="direccion" class="form-label">Dirección</label>
+              <input type="text" class="form-control" id="direccion" name="direccion" autocomplete="street-address" placeholder="Av. Principal 123, Tablada de Lurín" required minlength="6">
+              <div class="invalid-feedback">Escribe la dirección de entrega.</div>
+            </div>
+            <div class="col-md-6">
+              <label for="referencia" class="form-label">Referencia <span class="text-body-secondary">(opcional)</span></label>
+              <input type="text" class="form-control" id="referencia" name="referencia" placeholder="Frente al mercado">
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 3. Método de pago -->
+        <fieldset class="panel" id="panelPago">
+          <legend class="panel__titulo">Método de pago</legend>
+          <div class="metodos-pago">
+            <label class="metodo">
+              <input type="radio" name="metodo" value="yape" required>
+              <span class="metodo__texto"><strong>Yape</strong><small>Escanea el QR</small></span>
+            </label>
+            <label class="metodo">
+              <input type="radio" name="metodo" value="plin">
+              <span class="metodo__texto"><strong>Plin</strong><small>Escanea el QR</small></span>
+            </label>
+            <label class="metodo">
+              <input type="radio" name="metodo" value="efectivo">
+              <span class="metodo__texto"><strong>Efectivo</strong><small>Contra entrega</small></span>
+            </label>
+          </div>
+          <p class="metodo__error" id="errorMetodo" hidden>Elige un método de pago.</p>
+
+          <!-- Yape / Plin -->
+          <div class="pago-detalle" id="pagoQR" hidden>
+            <div class="qr" id="qr" role="img" aria-label="Código QR de pago (ejemplo)"></div>
+            <div class="flex-grow-1">
+              <p class="mb-2" id="instruccionQR"></p>
+              <label for="operacion" class="form-label">N° de operación</label>
+              <input type="text" class="form-control" id="operacion" name="operacion" placeholder="Ej. 01234567" pattern="\d{6,12}" inputmode="numeric">
+              <div class="invalid-feedback">Ingresa el número de operación (6 a 12 dígitos).</div>
+            </div>
+          </div>
+
+          <!-- Efectivo -->
+          <div class="pago-detalle" id="pagoEfectivo" hidden>
+            <i class="bi bi-cash-coin pago-detalle__icono" aria-hidden="true"></i>
+            <div class="flex-grow-1">
+              <p class="mb-2">Pagas al recibir tu pedido. Si no tienes el monto exacto, dinos con cuánto pagarás para llevar el vuelto.</p>
+              <label for="pagaCon" class="form-label">Pagaré con <span class="text-body-secondary">(opcional)</span></label>
+              <input type="number" class="form-control" id="pagaCon" name="pagaCon" min="0" step="0.1" placeholder="Ej. 200" inputmode="decimal">
+              <div class="invalid-feedback" id="errorPagaCon">El monto debe ser mayor o igual al total.</div>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <!-- Resumen -->
+      <aside class="panel resumen" aria-labelledby="resumen-titulo">
+        <h2 class="panel__titulo" id="resumen-titulo">Resumen del pedido</h2>
+        <dl class="resumen__lineas">
+          <div><dt>Subtotal</dt><dd id="resSubtotal">S/ 0.00</dd></div>
+          <div><dt>Delivery</dt><dd id="resDelivery">—</dd></div>
+        </dl>
+        <p class="resumen__nota" id="resNota"></p>
+        <div class="progreso-delivery" aria-hidden="true"><span id="barraDelivery"></span></div>
+        <dl class="resumen__total">
+          <div><dt>Total</dt><dd id="resTotal">S/ 0.00</dd></div>
+        </dl>
+        <button type="submit" class="btn btn-primary w-100" id="btnConfirmar">Confirmar pedido</button>
+        <p class="resumen__whatsapp"><i class="bi bi-whatsapp" aria-hidden="true"></i> Podrás enviar el detalle por WhatsApp</p>
+      </aside>
+    </form>
   </main>
+
+  <!-- Confirmación -->
+  <div class="modal fade" id="modalConfirmacion" tabindex="-1" aria-labelledby="confirmacionTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content confirmacion">
+        <div class="confirmacion__check" aria-hidden="true"><i class="bi bi-check-lg"></i></div>
+        <h2 class="h4" id="confirmacionTitulo">¡Pedido registrado!</h2>
+        <p id="confirmacionTexto"></p>
+        <div class="d-grid gap-2">
+          <a href="#" class="btn btn-whatsapp" id="btnWhatsapp" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-2" aria-hidden="true"></i>Enviar detalle por WhatsApp</a>
+          <a href="pedidos.html" class="btn btn-outline-primary">Ver mis pedidos</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <footer id="pie"></footer>
 </body>
 </html>
