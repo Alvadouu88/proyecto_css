@@ -215,7 +215,7 @@ $colores-fuerza: ($rojo, $rojo, $ambar, $verde, $verde);
   padding: .6rem .9rem;
   border-radius: $radio;
   background: $naranja-claro;
-  color: $rojo;
+  color: oscurecer($rojo, 15%);
   font-size: .82rem;
   font-weight: 600;
   animation: entrar 300ms $curva;

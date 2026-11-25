@@ -40,6 +40,15 @@
     }
   }
 
+  // Foco visible sobre el fondo ciruela (el anillo ciruela de Bootstrap no se ve aquí)
+  &__barra a:focus-visible,
+  &__barra button:focus-visible {
+    outline: 3px solid $naranja-claro;
+    outline-offset: 2px;
+    box-shadow: none;
+    border-radius: $radio-sm;
+  }
+
   &__acciones {
     display: flex;
     align-items: center;

@@ -5,7 +5,7 @@
 @each $nombre, $color in $estados {
   .estado--#{$nombre} {
     background: aclarar($color, 82%);
-    color: oscurecer($color, 25%);
+    color: oscurecer($color, 35%); // 35 % asegura contraste AA en las tres
     border-radius: $radio-pill;
     padding: .25rem .75rem;
     font-weight: 700;

@@ -16,7 +16,7 @@ $breakpoints: (sm: 576px, md: 768px, lg: 992px, xl: 1200px, xxl: 1400px);
 }
 
 @mixin focus-ring($color: $ciruela) {
-  outline: 3px solid rgba($color, .45);
+  outline: 3px solid rgba($color, .6);
   outline-offset: 2px;
 }
 

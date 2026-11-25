@@ -19,10 +19,11 @@ $tinta-suave: #75696a;
 // Acentos (gatos del logo)
 $naranja:       #e39a55;
 $naranja-claro: #fcebd9;
+$naranja-texto: #885c33; // naranja oscurecido para texto pequeño (contraste AA)
 $gris-gato:     #8e8c8a;
 
 // Estados
-$verde: #3f8a5a; // éxito · entregado, confirmado
+$verde: #36754c; // éxito · Figma #3F8A5A oscurecido 15 % para llegar a 4.5:1 (WCAG AA)
 $ambar: #c98a1b; // aviso · pendiente
 $rojo:  #c0473e; // error · cancelado
 
