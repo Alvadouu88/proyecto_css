@@ -65,6 +65,21 @@ export const sesion = {
   },
 };
 
+// Mascotas de cada usuario. La primera vez se copian las de data/mascotas.json
+// y desde ahí el CRUD trabaja sobre localStorage.
+export const mascotas = {
+  clave: (uid) => `mascotas:${uid}`,
+  async de(uid, cargarBase) {
+    let lista = leer(this.clave(uid), null);
+    if (!lista) {
+      lista = (await cargarBase()).filter((m) => m.usuarioId === uid);
+      guardar(this.clave(uid), lista);
+    }
+    return lista;
+  },
+  guardarLista(uid, lista) { guardar(this.clave(uid), lista); },
+};
+
 export const favoritos = {
   ids: () => leer('favoritos', []),
   tiene(id) { return this.ids().includes(id); },

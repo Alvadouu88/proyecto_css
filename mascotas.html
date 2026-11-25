@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Registra a tus mascotas en DancyPet y contrata su membresía de alimento.">
   <title>Mis mascotas | DancyPet · La casa de la mascota</title>
   <link rel="icon" href="img/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,10 +13,88 @@
 </head>
 <body>
   <header id="cabecera"></header>
-  <main id="contenido" class="container py-5">
-    <h1 class="reveal">Mis mascotas</h1>
-    <p class="lema reveal reveal--1">La casa de la mascota</p>
+
+  <main id="contenido" class="container area-cliente">
+    <aside class="lateral-cuenta" id="lateralCuenta" aria-label="Menú de mi cuenta"></aside>
+
+    <div class="area-cliente__contenido">
+      <h1 class="area-cliente__titulo">Mis mascotas</h1>
+      <p class="area-cliente__subtitulo">Cada mascota puede tener su propia membresía.</p>
+
+      <!-- Tarjetas de mascotas -->
+      <ul class="rejilla-mascotas" id="listaMascotas" aria-live="polite">
+        <li class="cargando"><span class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando mascotas…</span></span></li>
+      </ul>
+
+      <!-- Formulario registrar / editar -->
+      <section class="panel mt-4" id="panelFormulario" aria-labelledby="formMascotaTitulo">
+        <h2 class="panel__titulo" id="formMascotaTitulo">Registrar mascota</h2>
+        <form id="formMascota" novalidate>
+          <input type="hidden" name="mascotaId">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="mNombre" class="form-label">Nombre</label>
+              <input type="text" class="form-control" id="mNombre" name="nombre" placeholder="Ej. Firulais" required maxlength="30">
+              <div class="invalid-feedback">Escribe el nombre de tu mascota.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="mEspecie" class="form-label">Especie</label>
+              <select class="form-select" id="mEspecie" name="especie" required>
+                <option value="perro">Perro</option>
+                <option value="gato">Gato</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="mRaza" class="form-label">Raza</label>
+              <input type="text" class="form-control" id="mRaza" name="raza" placeholder="Ej. Mestizo" list="razas" maxlength="40">
+              <datalist id="razas">
+                <option value="Mestizo"><option value="Labrador"><option value="Shih Tzu"><option value="Schnauzer">
+                <option value="Pastor Alemán"><option value="Siamés"><option value="Persa"><option value="Angora">
+              </datalist>
+            </div>
+            <div class="col-md-4">
+              <label for="mTamano" class="form-label">Tamaño</label>
+              <select class="form-select" id="mTamano" name="tamano" required>
+                <option value="pequeno">Pequeño</option>
+                <option value="mediano" selected>Mediano</option>
+                <option value="grande">Grande</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="mEdad" class="form-label">Edad (meses)</label>
+              <input type="number" class="form-control" id="mEdad" name="edadMeses" placeholder="36" required min="1" max="300" step="1" inputmode="numeric">
+              <div class="invalid-feedback">Entre 1 y 300 meses.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="mPeso" class="form-label">Peso (kg)</label>
+              <input type="number" class="form-control" id="mPeso" name="pesoKg" placeholder="12" required min="0.2" max="90" step="0.1" inputmode="decimal">
+              <div class="invalid-feedback">Entre 0.2 y 90 kg.</div>
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <button type="submit" class="btn btn-primary" id="btnGuardar">Guardar mascota</button>
+            <button type="button" class="btn btn-link" id="btnCancelar">Cancelar</button>
+          </div>
+          <p class="nota-form">El peso y la edad se usan para calcular la ración de la membresía. Actualízalos cuando tu mascota crezca.</p>
+        </form>
+      </section>
+    </div>
   </main>
+
+  <!-- Confirmar eliminación -->
+  <div class="modal fade" id="modalEliminar" tabindex="-1" aria-labelledby="eliminarTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content confirmacion">
+        <h2 class="h5" id="eliminarTitulo">¿Eliminar a <span id="eliminarNombre"></span>?</h2>
+        <p class="text-body-secondary small">Esta acción no se puede deshacer. Si tiene membresía activa, también se cancelará.</p>
+        <div class="d-flex gap-2 justify-content-center">
+          <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-cancelado" id="btnConfirmarEliminar">Sí, eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <footer id="pie"></footer>
 </body>
 </html>

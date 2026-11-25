@@ -1,0 +1,234 @@
+@use 'sass:map';
+@use '../abstracts' as *;
+
+// Distribución común de las páginas privadas (mascotas, pedidos)
+.area-cliente {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); // evita que el menú horizontal ensanche la página
+  gap: 1.5rem;
+  align-items: start;
+  padding-block: 2rem 3.5rem;
+
+  @include respond(lg) { grid-template-columns: 15rem 1fr; gap: 2rem; }
+
+  &__contenido { min-width: 0; }
+  &__titulo { margin-bottom: .25rem; }
+  &__subtitulo { color: $tinta-suave; margin-bottom: 1.5rem; }
+}
+
+// ---------- Menú lateral ----------
+.lateral-cuenta {
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid $borde;
+  border-radius: $radio-lg;
+
+  &:empty { display: none; }
+
+  @include respond(lg) {
+    position: sticky;
+    top: 8.5rem;
+  }
+
+  &__usuario {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .25rem .25rem 1rem;
+    margin-bottom: .5rem;
+    border-bottom: 1px solid $borde;
+
+    strong { display: block; font-size: .9rem; }
+    small { color: $tinta-suave; font-size: .75rem; }
+  }
+
+  &__avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: $ciruela-100;
+    color: $ciruela-700;
+    font-weight: 800;
+    font-size: .85rem;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: .25rem;
+    overflow-x: auto; // en celular el menú se desplaza en horizontal
+    scrollbar-width: none;
+
+    @include respond(lg) { flex-direction: column; }
+  }
+
+  a,
+  button {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    width: 100%;
+    padding: .55rem .75rem;
+    border: 0;
+    border-radius: $radio;
+    background: none;
+    color: $tinta;
+    font-size: .875rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background $duracion ease, color $duracion ease, padding $duracion ease;
+
+    &:hover { background: $crema; @include respond(lg) { padding-left: 1rem; } }
+    &.is-actual { background: $ciruela-100; color: $ciruela-700; font-weight: 800; }
+  }
+}
+
+// ---------- Tarjetas de mascota ----------
+$especies: (
+  'perro': (fondo: $naranja-claro, color: $naranja),
+  'gato':  (fondo: $ciruela-100, color: $ciruela),
+);
+
+.rejilla-mascotas {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  > li { display: flex; }
+}
+
+.tarjeta-mascota {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid $borde;
+  border-radius: $radio-lg;
+  // Entrada escalonada usando la variable --i que pone el JS
+  animation: entrar 500ms $curva both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+  @include tarjeta-hover;
+
+  &__cabecera { display: flex; align-items: center; gap: .75rem; }
+
+  &__icono {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    .huella { width: 1.6rem; }
+  }
+
+  // Colores por especie generados con @each sobre un mapa anidado
+  @each $especie, $c in $especies {
+    &--#{$especie} &__icono {
+      background: map.get($c, fondo);
+      .huella { fill: map.get($c, color); }
+    }
+  }
+
+  &:hover .huella { animation: latido 600ms $curva; }
+
+  &__nombre {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+
+  &__especie { margin: 0; font-size: .8rem; color: $tinta-suave; }
+
+  &__datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    .chip { background: $crema; color: $tinta; font-weight: 600; }
+  }
+
+  &__membresia {
+    margin: 0;
+    font-size: .8rem;
+    color: $tinta-suave;
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+  }
+
+  &__acciones { display: flex; gap: .5rem; margin-top: auto; }
+
+  &.is-saliendo { animation: salir-escala 350ms ease forwards; animation-delay: 0s; }
+}
+
+.sin-membresia { color: $tinta-suave; }
+
+// Tarjeta punteada para agregar
+.agregar-mascota {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  min-height: 12rem;
+  border: 2px dashed $ciruela-400;
+  border-radius: $radio-lg;
+  background: transparent;
+  color: $ciruela-700;
+  font-weight: 700;
+  transition: background $duracion ease, border-color $duracion ease;
+
+  &__mas {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: $ciruela-100;
+    font-size: 1.25rem;
+    transition: transform 400ms $curva, background $duracion ease, color $duracion ease;
+  }
+
+  &:hover {
+    background: rgba($ciruela-100, .5);
+    border-color: $ciruela;
+  }
+  &:hover &__mas {
+    transform: rotate(90deg) scale(1.1);
+    background: $ciruela;
+    color: #fff;
+  }
+}
+
+.nota-form {
+  margin: 1rem 0 0;
+  font-size: .78rem;
+  color: $tinta-suave;
+}
+
+.panel.resaltar { animation: resaltar-panel 1s ease; }
+
+i.sin-resultados__icono { font-size: 2.5rem; color: $ciruela-400; width: auto; }
+
+@keyframes salir-escala {
+  to { opacity: 0; transform: scale(.85); }
+}
+
+@keyframes resaltar-panel {
+  0%   { box-shadow: 0 0 0 0 rgba($ciruela, .45); }
+  100% { box-shadow: 0 0 0 1rem rgba($ciruela, 0); }
+}
