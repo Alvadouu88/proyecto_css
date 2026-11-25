@@ -1,0 +1,86 @@
+@use '../abstracts' as *;
+
+// Base compartida por tarjetas (producto, categoría, indicador…)
+%tarjeta-base {
+  background: #fff;
+  border: 1px solid $borde;
+  border-radius: $radio-lg;
+  overflow: hidden;
+}
+
+.tarjeta-producto {
+  @extend %tarjeta-base;
+  @include tarjeta-hover;
+  display: flex;
+  flex-direction: column;
+
+  &__imagen {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    background: $crema;
+
+    img { width: 100%; height: 100%; object-fit: contain; padding: 1rem; }
+    .huella { width: 3rem; transition: transform 400ms $curva; }
+  }
+  &:hover .huella { transform: scale(1.15) rotate(-10deg); }
+
+  &__cuerpo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .35rem;
+    padding: 1rem;
+    flex: 1;
+  }
+
+  &__categoria {
+    margin: 0;
+    font-size: .75rem;
+    color: $tinta-suave;
+  }
+
+  &__nombre {
+    margin: 0;
+    font-family: $fuente-texto;
+    font-size: 1rem;
+    font-weight: 800;
+
+    a {
+      color: $tinta;
+      text-decoration: none;
+      // Toda la tarjeta clicable sin anidar enlaces
+      &:hover { color: $ciruela-700; }
+    }
+  }
+
+  &__pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: auto;
+    padding-top: .5rem;
+  }
+
+  &__precio {
+    margin: 0;
+    font-family: $fuente-titulos;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: $ciruela-700;
+  }
+}
+
+.rejilla-productos {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+}
+
+.cargando {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+}

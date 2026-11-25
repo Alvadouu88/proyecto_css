@@ -1,0 +1,19 @@
+@use 'variables' as *;
+
+// Colores de marca extra → se suman a $theme-colors de Bootstrap
+$colores-marca: (
+  'ciruela-700': $ciruela-700,
+  'ciruela-100': $ciruela-100,
+  'naranja':     $naranja,
+  'naranja-claro': $naranja-claro,
+  'gris-gato':   $gris-gato,
+  'crema':       $crema,
+  'whatsapp':    $verde,
+);
+
+// Estados de pedidos, pagos y membresías
+$estados: (
+  'confirmado': $verde,
+  'pendiente':  $ambar,
+  'cancelado':  $rojo,
+);

@@ -1,0 +1,73 @@
+// Bootstrap personalizado: primero las variables, luego solo los módulos usados.
+@use 'sass:map';
+@use '../abstracts' as a;
+
+@import 'bootstrap/scss/functions';
+
+$primary:   a.$ciruela;
+$secondary: a.$tinta-suave;
+$warning:   a.$naranja;
+$success:   a.$verde;
+$danger:    a.$rojo;
+$body-bg:   a.$crema-50;
+$border-color: a.$borde;
+$link-color: a.$ciruela-700;
+$text-muted: a.$tinta-suave;
+$body-secondary-color: a.$tinta-suave;
+$input-border-color: a.$borde;
+$input-focus-border-color: a.$ciruela-400;
+$btn-font-weight: 700;
+$btn-padding-x: 1.25rem;
+$navbar-dark-color: rgba(#fff, .9);
+$navbar-dark-hover-color: #fff;
+$navbar-dark-active-color: #fff;
+$offcanvas-bg-color: a.$crema-50;
+$card-border-color: a.$borde;
+$body-color: a.$tinta;
+
+$font-family-base: a.$fuente-texto;
+$headings-font-family: a.$fuente-titulos;
+$headings-font-weight: 600;
+
+$border-radius:    a.$radio;
+$border-radius-sm: a.$radio-sm;
+$border-radius-lg: a.$radio-lg;
+$btn-border-radius: a.$radio-pill;
+$btn-border-radius-lg: a.$radio-pill;
+$btn-border-radius-sm: a.$radio-pill;
+$enable-shadows: false;
+$enable-reduced-motion: true;
+
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+
+$theme-colors: map.merge($theme-colors, map.merge(a.$colores-marca, a.$estados));
+
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/type';
+@import 'bootstrap/scss/images';
+@import 'bootstrap/scss/containers';
+@import 'bootstrap/scss/grid';
+@import 'bootstrap/scss/forms';
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/transitions';
+@import 'bootstrap/scss/dropdown';
+@import 'bootstrap/scss/nav';
+@import 'bootstrap/scss/navbar';
+@import 'bootstrap/scss/card';
+@import 'bootstrap/scss/accordion';
+@import 'bootstrap/scss/badge';
+@import 'bootstrap/scss/alert';
+@import 'bootstrap/scss/list-group';
+@import 'bootstrap/scss/close';
+@import 'bootstrap/scss/toasts';
+@import 'bootstrap/scss/modal';
+@import 'bootstrap/scss/offcanvas';
+@import 'bootstrap/scss/spinners';
+@import 'bootstrap/scss/helpers';
+@import 'bootstrap/scss/utilities/api';

@@ -1,0 +1,10 @@
+// Punto de entrada (arquitectura 7-1)
+@use 'vendors/bootstrap';
+@use 'base/base';
+@use 'layout/cabecera';
+@use 'layout/pie';
+@use 'components/elementos';
+@use 'components/estados';
+@use 'components/tarjeta-producto';
+@use 'pages/inicio';
+@use 'animations/reveal';

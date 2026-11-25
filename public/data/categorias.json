@@ -1,0 +1,8 @@
+[
+  { "id": "perros", "nombre": "Perros", "icono": "bi-heart" },
+  { "id": "gatos", "nombre": "Gatos", "icono": "bi-heart" },
+  { "id": "hamsteres", "nombre": "Hámsteres", "icono": "bi-heart" },
+  { "id": "aves", "nombre": "Aves de crianza", "icono": "bi-egg" },
+  { "id": "premios", "nombre": "Premios", "icono": "bi-gift" },
+  { "id": "accesorios", "nombre": "Accesorios y ropa", "icono": "bi-bag-heart" }
+]

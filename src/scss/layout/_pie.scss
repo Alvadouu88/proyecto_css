@@ -1,0 +1,47 @@
+@use '../abstracts' as *;
+
+.pie {
+  background: $ciruela-700;
+  color: rgba(#fff, .9);
+  padding-block: 3rem 1.5rem;
+  font-size: .95rem;
+  scroll-margin-top: 6rem;
+
+  &__logo {
+    border-radius: $radio;
+    object-fit: cover;
+  }
+
+  &__titulo {
+    font-family: $fuente-texto;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: .75rem;
+  }
+
+  &__lista {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: .55rem;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+      transition: background-size $duracion ease;
+      &:hover { color: #fff; background-size: 100% 1px; }
+    }
+  }
+
+  &__legal {
+    margin: 2.5rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(#fff, .15);
+    font-size: .8125rem;
+    text-align: center;
+    color: rgba(#fff, .7);
+  }
+}

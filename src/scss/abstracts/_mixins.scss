@@ -1,0 +1,29 @@
+@use 'sass:math';
+@use 'sass:map';
+@use 'variables' as *;
+@use 'functions' as *;
+
+$breakpoints: (sm: 576px, md: 768px, lg: 992px, xl: 1200px, xxl: 1400px);
+
+// Mobile first
+@mixin respond($bp) {
+  @media (min-width: map.get($breakpoints, $bp)) { @content; }
+}
+
+// Tipografía fluida entre 375 px y 1440 px
+@mixin fluid-type($min, $max) {
+  font-size: clamp(#{rem($min)}, calc(#{rem($min)} + #{math.div($max - $min, 1065px)} * (100vw - 375px)), #{rem($max)});
+}
+
+@mixin focus-ring($color: $ciruela) {
+  outline: 3px solid rgba($color, .45);
+  outline-offset: 2px;
+}
+
+@mixin tarjeta-hover {
+  transition: transform $duracion $curva, box-shadow $duracion ease;
+  &:hover, &:focus-within {
+    transform: translateY(-4px);
+    box-shadow: $sombra-alta;
+  }
+}

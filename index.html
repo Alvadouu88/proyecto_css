@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DancyPet: alimento balanceado por kilo o en saco, premios y accesorios para tus mascotas, con delivery en Tablada de Lurín.">
+  <title>Inicio | DancyPet · La casa de la mascota</title>
+  <link rel="icon" href="img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <script type="module" src="/src/js/pages/inicio.js"></script>
+</head>
+<body>
+  <header id="cabecera"></header>
+
+  <main id="contenido">
+    <!-- Portada -->
+    <section class="portada" aria-labelledby="portada-titulo">
+      <div class="container">
+        <div class="row align-items-center gy-5">
+          <div class="col-lg-7">
+            <p class="chip chip--lema portada__anim">La casa de la mascota</p>
+            <h1 id="portada-titulo" class="portada__anim portada__anim--2">Todo lo que tu mascota necesita, en la puerta de tu casa</h1>
+            <p class="portada__texto portada__anim portada__anim--3">
+              Alimento balanceado por kilo o en saco, premios, accesorios y ropa para perros, gatos,
+              hámsteres y aves de crianza en Tablada de Lurín.
+            </p>
+            <div class="d-flex flex-wrap gap-2 portada__anim portada__anim--4">
+              <a href="catalogo.html" class="btn btn-primary btn-lg">Ver catálogo</a>
+              <a href="membresia.html" class="btn btn-naranja btn-lg">Conoce la membresía</a>
+            </div>
+            <ul class="beneficios portada__anim portada__anim--5">
+              <li><i class="bi bi-truck" aria-hidden="true"></i>Delivery gratis desde S/ 30</li>
+              <li><i class="bi bi-calendar3" aria-hidden="true"></i>Entregas cada 15 días</li>
+              <li><i class="bi bi-heart" aria-hidden="true"></i>Pago con Yape, Plin o efectivo</li>
+            </ul>
+          </div>
+          <div class="col-lg-5">
+            <figure class="portada__figura">
+              <img src="img/logo.png" alt="Logo de DancyPet: tres gatos sobre un cartel con el lema La casa de la mascota" width="450" height="330">
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categorías -->
+    <section class="seccion container" aria-labelledby="categorias-titulo">
+      <h2 id="categorias-titulo" class="seccion__titulo reveal">Compra por categoría</h2>
+      <ul class="categorias" id="lista-categorias">
+        <!-- Se llena con data/categorias.json -->
+      </ul>
+    </section>
+
+    <!-- Destacados -->
+    <section class="seccion container" aria-labelledby="destacados-titulo">
+      <div class="seccion__cabecera reveal">
+        <h2 id="destacados-titulo" class="seccion__titulo mb-0">Productos destacados</h2>
+        <a href="catalogo.html" class="enlace-flecha">Ver todo el catálogo <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      <div class="rejilla-productos" id="lista-destacados" aria-busy="true">
+        <div class="cargando"><span class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando productos…</span></span></div>
+      </div>
+    </section>
+
+    <!-- Membresía -->
+    <section class="seccion container" aria-labelledby="membresia-titulo">
+      <div class="banda-membresia reveal">
+        <div class="banda-membresia__texto">
+          <h2 id="membresia-titulo">Membresía DancyPet</h2>
+          <p>
+            Paga una vez al mes y recibe cada 15 días el alimento y los premios de tu mascota.
+            El precio se calcula según su peso, raza, edad y el tipo de alimento.
+          </p>
+          <ol class="pasos">
+            <li>Registra a tu mascota</li>
+            <li>Elige básico, regular o premium</li>
+            <li>Recibe 2 entregas al mes</li>
+          </ol>
+          <a href="membresia.html" class="btn btn-naranja">Calcula el plan de tu mascota</a>
+        </div>
+        <div class="banda-membresia__precio" id="ejemplo-membresia">
+          <!-- Se llena con data/config.json -->
+        </div>
+      </div>
+    </section>
+
+    <div class="container pb-5">
+      <a href="https://wa.me/51900000000" class="btn btn-whatsapp" id="boton-whatsapp" target="_blank" rel="noopener">
+        <i class="bi bi-whatsapp me-2" aria-hidden="true"></i>¿Dudas? Escríbenos por WhatsApp
+      </a>
+    </div>
+  </main>
+
+  <footer id="pie"></footer>
+</body>
+</html>

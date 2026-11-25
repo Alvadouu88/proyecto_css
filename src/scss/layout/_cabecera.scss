@@ -1,0 +1,147 @@
+@use '../abstracts' as *;
+
+.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+
+  &__aviso {
+    margin: 0;
+    padding: .4rem 1rem;
+    background: $naranja-claro;
+    color: $tinta;
+    font-size: .8125rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  &__barra {
+    background: $ciruela;
+    padding-block: .75rem;
+
+    .nav-link {
+      position: relative;
+      font-weight: 700;
+      padding-inline: .9rem !important;
+
+      // Subrayado animado que crece desde el centro
+      &::after {
+        content: '';
+        position: absolute;
+        inset: auto .9rem .15rem;
+        height: 2px;
+        border-radius: 2px;
+        background: $naranja;
+        transform: scaleX(0);
+        transition: transform $duracion $curva;
+      }
+      &:hover::after,
+      &.active::after { transform: scaleX(1); }
+    }
+  }
+
+  &__acciones {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+  }
+
+  .navbar-toggler {
+    color: #fff;
+    font-size: 1.75rem;
+    padding: 0;
+    &:focus { box-shadow: none; }
+  }
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: 0 auto 0 .75rem;
+
+  img {
+    border-radius: $radio-sm;
+    object-fit: cover;
+    transition: transform $duracion $curva;
+  }
+  &:hover img { transform: rotate(-6deg) scale(1.06); }
+
+  span { display: flex; flex-direction: column; line-height: 1.1; }
+  strong { font-family: $fuente-titulos; font-weight: 600; font-size: 1.15rem; }
+  small { font-family: $fuente-mano; font-size: .95rem; opacity: .9; }
+
+  @include respond(lg) { margin: 0; }
+}
+
+.buscador {
+  position: relative;
+
+  .bi-search {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    translate: 0 -50%;
+    color: $tinta-suave;
+    pointer-events: none;
+  }
+  .form-control {
+    border-radius: $radio-pill;
+    padding-left: 2.5rem;
+    transition: width $duracion ease, box-shadow $duracion ease;
+
+    @include respond(lg) {
+      width: 14rem;
+      &:focus { width: 17rem; } // crece al escribir
+    }
+  }
+}
+
+.icono-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-size: 1.35rem;
+  transition: background $duracion ease;
+
+  &:hover { background: rgba(#fff, .12); color: #fff; }
+
+  .contador {
+    position: absolute;
+    top: .1rem;
+    right: 0;
+    min-width: 1.1rem;
+    height: 1.1rem;
+    padding-inline: .25rem;
+    border-radius: $radio-pill;
+    background: $naranja;
+    color: $tinta;
+    font-size: .7rem;
+    font-weight: 800;
+    line-height: 1.1rem;
+    text-align: center;
+  }
+}
+
+.menu-movil .nav-link {
+  color: $tinta;
+  font-weight: 700;
+  padding: .65rem .75rem;
+  border-radius: $radio;
+
+  &.active,
+  &:hover { background: $ciruela-100; color: $ciruela-700; }
+}
+
+.saltar:focus {
+  position: absolute;
+  z-index: 2000;
+  background: #fff;
+  padding: .5rem 1rem;
+}

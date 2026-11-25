@@ -1,0 +1,14 @@
+@use 'sass:map';
+@use '../abstracts' as *;
+
+// Genera .estado--confirmado, .estado--pendiente, .estado--cancelado
+@each $nombre, $color in $estados {
+  .estado--#{$nombre} {
+    background: aclarar($color, 82%);
+    color: oscurecer($color, 25%);
+    border-radius: $radio-pill;
+    padding: .25rem .75rem;
+    font-weight: 700;
+    font-size: .875rem;
+  }
+}

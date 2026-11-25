@@ -1,0 +1,178 @@
+@use '../abstracts' as *;
+
+// ---------- Portada ----------
+.portada {
+  background: $crema;
+  padding-block: 3rem;
+  overflow: hidden;
+  @include respond(lg) { padding-block: 4.5rem; }
+
+  h1 { color: $tinta; font-weight: 600; line-height: 1.15; }
+
+  &__texto {
+    max-width: 34rem;
+    color: $tinta-suave;
+    @include fluid-type(16px, 18px);
+  }
+
+  &__figura {
+    position: relative;
+    margin: 0 auto;
+    max-width: 16rem;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 2rem;
+    background: $ciruela;
+    box-shadow: $sombra-alta;
+    animation: flotar 6s ease-in-out infinite;
+    @include respond(lg) { max-width: 22rem; }
+
+    img { width: 85%; height: auto; border-radius: $radio; }
+
+    // Huellas decorativas detrás
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -1.25rem;
+      z-index: -1;
+      border-radius: 2.5rem;
+      border: 2px dashed $ciruela-400;
+      animation: girar 40s linear infinite;
+    }
+  }
+
+  // Entrada escalonada del texto: .portada__anim--2 … --5
+  &__anim {
+    animation: entrar 700ms $curva both;
+    @for $i from 2 through 5 {
+      &--#{$i} { animation-delay: #{($i - 1) * 120}ms; }
+    }
+  }
+}
+
+.beneficios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  font-size: .85rem;
+  color: $tinta-suave;
+
+  .bi { color: $ciruela; margin-right: .4rem; }
+}
+
+// ---------- Categorías ----------
+.categorias {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  @include respond(md) { grid-template-columns: repeat(3, 1fr); }
+  @include respond(xl) { grid-template-columns: repeat(6, 1fr); }
+}
+
+.categoria {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  height: 100%;
+  padding: 1.25rem .75rem;
+  background: #fff;
+  border: 1px solid $borde;
+  border-radius: $radio-lg;
+  color: $tinta;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  @include tarjeta-hover;
+
+  &__icono {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: $ciruela-100;
+    transition: background $duracion ease;
+  }
+  &:hover &__icono { background: $ciruela; .huella { fill: #fff; } }
+  &:hover { color: $ciruela-700; border-color: $ciruela-400; }
+}
+
+// ---------- Banda de membresía ----------
+.banda-membresia {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  padding: 2rem 1.5rem;
+  border-radius: $radio-xl;
+  background: $ciruela;
+  color: #fff;
+
+  @include respond(lg) {
+    grid-template-columns: 1fr auto;
+    padding: 2.5rem 3rem;
+  }
+
+  h2 { color: #fff; @include fluid-type(24px, 30px); }
+  p { max-width: 36rem; opacity: .95; }
+
+  &__precio {
+    padding: 1.5rem 2rem;
+    border-radius: $radio-lg;
+    background: #fff;
+    color: $tinta-suave;
+    text-align: center;
+    font-size: .85rem;
+    box-shadow: $sombra-alta;
+    transition: transform $duracion $curva;
+    &:hover { transform: rotate(-2deg) scale(1.03); }
+  }
+}
+
+.precio-grande {
+  margin: 0;
+  font-family: $fuente-titulos;
+  font-weight: 700;
+  font-size: 2.5rem;
+  line-height: 1.1;
+  color: $ciruela-700;
+}
+
+.pasos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  list-style: none;
+  counter-reset: paso;
+  padding: 0;
+  margin: 1.25rem 0 1.5rem;
+
+  li {
+    counter-increment: paso;
+    padding: .35rem .9rem .35rem .4rem;
+    border-radius: $radio-pill;
+    background: rgba(#fff, .15);
+    font-size: .8rem;
+    font-weight: 700;
+
+    &::before {
+      content: counter(paso);
+      display: inline-grid;
+      place-items: center;
+      width: 1.4rem;
+      height: 1.4rem;
+      margin-right: .4rem;
+      border-radius: 50%;
+      background: $naranja;
+      color: $tinta;
+    }
+  }
+}

@@ -1,0 +1,63 @@
+@use '../abstracts' as *;
+
+// Chip / etiqueta suave (presentación, lema…)
+.chip {
+  display: inline-block;
+  padding: .2rem .7rem;
+  border-radius: $radio-pill;
+  background: $ciruela-100;
+  color: $ciruela-700;
+  font-size: .75rem;
+  font-weight: 700;
+
+  &--lema {
+    font-family: $fuente-mano;
+    font-size: 1rem;
+    font-weight: 400;
+    margin-bottom: 1rem;
+  }
+}
+
+.huella { width: 1.5rem; fill: $ciruela-400; }
+
+// Botones: elevación al pasar el mouse y "presión" al hacer clic
+.btn {
+  transition: transform $duracion $curva, box-shadow $duracion ease, background-color $duracion ease;
+  &:hover { transform: translateY(-2px); box-shadow: 0 .4rem 1rem rgba($ciruela-700, .2); }
+  &:active { transform: translateY(0) scale(.97); }
+}
+.btn-naranja { --bs-btn-color: #{$tinta}; --bs-btn-hover-color: #{$tinta}; }
+.btn-whatsapp { --bs-btn-color: #fff; --bs-btn-hover-color: #fff; }
+
+.enlace-flecha {
+  font-weight: 700;
+  text-decoration: none;
+  .bi { display: inline-block; transition: transform $duracion $curva; }
+  &:hover .bi { transform: translateX(4px); }
+}
+
+// Aviso flotante (toast)
+.aviso {
+  background: $tinta;
+  color: #fff;
+  border-radius: $radio;
+  .bi { color: $naranja; }
+  .btn-close { filter: invert(1); }
+}
+
+// Secciones
+.seccion {
+  padding-block: 2.5rem;
+  @include respond(lg) { padding-block: 3.5rem; }
+
+  &__titulo { @include fluid-type(22px, 28px); margin-bottom: 1.5rem; }
+
+  &__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    margin-bottom: 1.5rem;
+  }
+}

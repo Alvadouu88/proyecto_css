@@ -1,0 +1,43 @@
+// Tokens de la guía de estilo (Figma, página 01 · "Diseño de entorno")
+
+// Primario (ciruela)
+$ciruela-700: #6e4868; // hover, títulos sobre crema
+$ciruela:     #8b5e83; // 600 · marca, botones, cabecera
+$ciruela-400: #b48dac; // bordes activos, íconos
+$ciruela-100: #f3e8f0; // fondos suaves, chips
+
+// Neutros (crema)
+$crema-50:  #fffcf4; // fondo de página
+$crema:     #fff7e6; // 100 · tarjetas, secciones
+$crema-300: #f1e4c6; // separadores, hover
+$borde:     #e6dcd3; // bordes de campos
+
+// Texto
+$tinta:      #3f3434;
+$tinta-suave: #75696a;
+
+// Acentos (gatos del logo)
+$naranja:       #e39a55;
+$naranja-claro: #fcebd9;
+$gris-gato:     #8e8c8a;
+
+// Estados
+$verde: #3f8a5a; // éxito · entregado, confirmado
+$ambar: #c98a1b; // aviso · pendiente
+$rojo:  #c0473e; // error · cancelado
+
+$fuente-titulos: 'Fredoka', system-ui, sans-serif;
+$fuente-texto:   'Nunito', system-ui, sans-serif;
+$fuente-mano:    'Patrick Hand', cursive;
+
+$radio-sm: .5rem;
+$radio:    .75rem;
+$radio-lg: 1rem;
+$radio-xl: 1.5rem;
+$radio-pill: 50rem;
+
+$sombra-suave: 0 .25rem 1rem rgba($tinta, .06);
+$sombra-alta:  0 .75rem 2rem rgba($ciruela-700, .18);
+
+$duracion: 250ms;
+$curva:    cubic-bezier(.34, 1.56, .64, 1); // ligero rebote

@@ -1,0 +1,14 @@
+{
+  "deliveryGratisDesde": 30,
+  "costoDelivery": 5,
+  "costoPorEntregaMembresia": 5,
+  "entregasPorMes": 2,
+  "ejemploMembresia": { "texto": "Ejemplo: perro adulto de 12 kg", "precio": 96.4, "detalle": "al mes · alimento regular" },
+  "contacto": {
+    "whatsapp": "9XX XXX XXX",
+    "whatsappLink": "https://wa.me/51900000000",
+    "direccion": "Tablada de Lurín, Villa María del Triunfo",
+    "horario": "Lun a Sáb: 8:00 a.m. – 8:00 p.m."
+  },
+  "pagos": ["Yape", "Plin", "Efectivo contra entrega"]
+}

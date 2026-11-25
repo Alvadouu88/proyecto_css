@@ -1,0 +1,19 @@
+@use 'sass:map';
+@use '../abstracts' as *;
+
+:root {
+  @each $nombre, $color in map.merge($colores-marca, $estados) {
+    --dp-#{$nombre}: #{$color};
+  }
+  --dp-ciruela: #{$ciruela};
+  --dp-crema: #{$crema-50};
+}
+
+h1, .h1 { @include fluid-type(30px, 46px); }
+h2, .h2 { @include fluid-type(24px, 34px); }
+
+.lema { font-family: $fuente-mano; }
+h1, h2, h3 { color: $tinta; }
+body { -webkit-font-smoothing: antialiased; }
+
+:focus-visible { @include focus-ring; }
