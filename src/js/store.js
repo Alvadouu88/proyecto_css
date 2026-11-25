@@ -46,6 +46,25 @@ export const entrega = {
   guardar: (datos) => guardar('entrega', datos),
 };
 
+// Cuentas creadas en el navegador (se suman a data/usuarios.json)
+export const usuarios = {
+  locales: () => leer('usuarios', []),
+  agregar(usuario) { guardar('usuarios', [...this.locales(), usuario]); },
+};
+
+// Sesión actual: solo datos públicos, nunca la contraseña
+export const sesion = {
+  actual: () => leer('sesion', null),
+  iniciar(u) {
+    guardar('sesion', { id: u.id, nombre: u.nombre, correo: u.correo });
+    document.dispatchEvent(new CustomEvent('sesion:cambio'));
+  },
+  cerrar() {
+    localStorage.removeItem('dp:sesion');
+    document.dispatchEvent(new CustomEvent('sesion:cambio'));
+  },
+};
+
 export const favoritos = {
   ids: () => leer('favoritos', []),
   tiene(id) { return this.ids().includes(id); },

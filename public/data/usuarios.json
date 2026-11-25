@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "id": 1,
+    "nombre": "María Quispe",
+    "correo": "maria@correo.com",
+    "telefono": "987654321",
+    "direccion": "Av. Principal 123, Tablada de Lurín",
+    "claveHash": "b8c0cc8eaf069321aac5a38d34ab91a4709091f87d792d00380c952e16cea352",
+    "rol": "cliente"
+  }
+]

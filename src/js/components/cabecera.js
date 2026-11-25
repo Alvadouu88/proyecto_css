@@ -1,4 +1,4 @@
-import { carrito } from '../store.js';
+import { carrito, sesion } from '../store.js';
 
 const enlaces = [
   { href: 'index.html', texto: 'Inicio' },
@@ -26,6 +26,21 @@ const menu = () => enlaces.map(({ href, texto }) => {
   const activo = href === paginaActual();
   return `<li class="nav-item"><a class="nav-link${activo ? ' active' : ''}" href="${href}"${activo ? ' aria-current="page"' : ''}>${texto}</a></li>`;
 }).join('');
+
+// Opciones de cuenta según haya sesión o no
+function itemsCuenta(movil = false) {
+  const s = sesion.actual();
+  const clase = movil ? 'nav-link' : 'dropdown-item';
+  const li = movil ? 'nav-item' : '';
+  const enlace = (c) => `<li class="${li}"><a class="${clase}" href="${c.href}"><i class="bi ${c.icono} me-2" aria-hidden="true"></i>${c.texto}</a></li>`;
+  if (!s) {
+    return enlace({ href: 'registro.html#login', texto: 'Iniciar sesión', icono: 'bi-box-arrow-in-right' })
+      + enlace({ href: 'registro.html', texto: 'Crear cuenta', icono: 'bi-person-plus' });
+  }
+  return `${movil ? '' : `<li><h2 class="dropdown-header">Hola, ${s.nombre.split(' ')[0]}</h2></li>`}`
+    + cuenta.map(enlace).join('')
+    + `<li class="${li}"><button type="button" class="${clase}" data-cerrar-sesion><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Cerrar sesión</button></li>`;
+}
 
 const totalItems = () => carrito.items().reduce((s, i) => s + i.cantidad, 0);
 
@@ -61,9 +76,7 @@ export function renderCabecera(contenedor = document.getElementById('cabecera'))
             <button class="icono-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Mi cuenta">
               <i class="bi bi-person" aria-hidden="true"></i>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end">
-              ${cuenta.map((c) => `<li><a class="dropdown-item" href="${c.href}"><i class="bi ${c.icono} me-2" aria-hidden="true"></i>${c.texto}</a></li>`).join('')}
-            </ul>
+            <ul class="dropdown-menu dropdown-menu-end" id="menuCuenta">${itemsCuenta()}</ul>
           </div>
         </div>
       </div>
@@ -78,15 +91,22 @@ export function renderCabecera(contenedor = document.getElementById('cabecera'))
         ${buscador('buscar-movil')}
         <ul class="navbar-nav menu-movil mt-3">${menu()}</ul>
         <hr>
-        <ul class="navbar-nav menu-movil">
-          ${cuenta.map((c) => `<li class="nav-item"><a class="nav-link" href="${c.href}"><i class="bi ${c.icono} me-2" aria-hidden="true"></i>${c.texto}</a></li>`).join('')}
-        </ul>
+        <ul class="navbar-nav menu-movil" id="menuCuentaMovil">${itemsCuenta(true)}</ul>
       </div>
     </div>`;
 
   // "Contacto" en el menú móvil cierra el offcanvas antes de bajar al pie
   contenedor.querySelectorAll('.menu-movil a[href^="#"]').forEach((a) =>
     a.setAttribute('data-bs-dismiss', 'offcanvas'));
+
+  // Sesión: repinta las opciones de cuenta y permite cerrarla desde cualquier página
+  document.addEventListener('sesion:cambio', () => {
+    contenedor.querySelector('#menuCuenta').innerHTML = itemsCuenta();
+    contenedor.querySelector('#menuCuentaMovil').innerHTML = itemsCuenta(true);
+  });
+  contenedor.addEventListener('click', (e) => {
+    if (e.target.closest('[data-cerrar-sesion]')) sesion.cerrar();
+  });
 
   // Actualiza el contador y hace rebotar el ícono cuando cambia el carrito
   document.addEventListener('carrito:cambio', () => {

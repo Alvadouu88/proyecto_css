@@ -1,0 +1,237 @@
+@use 'sass:list';
+@use '../abstracts' as *;
+
+.cuenta {
+  padding-block: 2rem 3.5rem;
+
+  &__tarjeta {
+    display: grid;
+    max-width: 63rem;
+    margin-inline: auto;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid $borde;
+    border-radius: $radio-xl;
+    box-shadow: $sombra-suave;
+    animation: entrar 600ms $curva both;
+
+    @include respond(lg) { grid-template-columns: 2fr 3fr; }
+  }
+
+  // ---------- Panel de bienvenida ----------
+  &__bienvenida {
+    position: relative;
+    padding: 2rem 1.5rem;
+    background: $ciruela;
+    color: #fff;
+    overflow: hidden;
+
+    @include respond(lg) { padding: 2.5rem 2rem; }
+
+    h1 {
+      color: #fff;
+      @include fluid-type(24px, 30px);
+      margin-block: 1.5rem 1.25rem;
+    }
+
+    // Círculos decorativos que flotan en el fondo
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(#fff, .06);
+      animation: flotar 8s ease-in-out infinite;
+    }
+    &::before { width: 14rem; height: 14rem; right: -5rem; bottom: -4rem; }
+    &::after  { width: 7rem; height: 7rem; right: 3rem; top: -2rem; animation-delay: -3s; }
+  }
+
+  &__logo {
+    display: grid;
+    place-items: center;
+    width: 8rem;
+    aspect-ratio: 1;
+    border-radius: $radio-xl;
+    background: rgba(#fff, .12);
+
+    img { width: 88%; height: auto; border-radius: $radio-sm; }
+    @include respond(lg) { width: 10rem; }
+  }
+
+  &__beneficios {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: .85rem;
+    font-size: .9rem;
+
+    li { display: flex; gap: .6rem; align-items: baseline; }
+    .bi { color: $naranja; }
+  }
+
+  // ---------- Formularios ----------
+  &__formularios {
+    padding: 1.75rem 1.5rem 2rem;
+    @include respond(md) { padding: 2rem 2.5rem 2.5rem; }
+
+    .form-label { font-size: .8rem; font-weight: 700; margin-bottom: .3rem; }
+  }
+
+  &__titulo {
+    margin: 1.25rem 0 1rem;
+    @include fluid-type(22px, 26px);
+  }
+
+  &__cambiar {
+    margin: 1rem 0 0;
+    font-size: .85rem;
+    color: $tinta-suave;
+  }
+
+  &__demo {
+    margin: 1rem 0 0;
+    padding: .6rem .8rem;
+    border-radius: $radio;
+    background: $ciruela-100;
+    font-size: .8rem;
+    color: $ciruela-700;
+  }
+
+  // ---------- Con sesión ----------
+  &__sesion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    animation: entrar 500ms $curva;
+
+    &[hidden] { display: none; }
+  }
+
+  &__avatar {
+    display: grid;
+    place-items: center;
+    width: 5rem;
+    height: 5rem;
+    border-radius: 50%;
+    background: $naranja;
+    color: $tinta;
+    font-family: $fuente-titulos;
+    font-size: 1.75rem;
+    font-weight: 600;
+  }
+}
+
+// Pestañas tipo "píldora" sobre fondo crema
+.pestanas {
+  display: inline-flex;
+  gap: .25rem;
+  padding: .25rem;
+  border-radius: $radio-pill;
+  background: $crema;
+
+  .nav-link {
+    border: 0;
+    border-radius: $radio-pill;
+    padding: .45rem 1.1rem;
+    color: $tinta-suave;
+    font-size: .85rem;
+    font-weight: 700;
+    transition: background $duracion ease, color $duracion ease, box-shadow $duracion ease;
+
+    &.active {
+      background: #fff;
+      color: $ciruela-700;
+      box-shadow: $sombra-suave;
+    }
+  }
+}
+
+.btn-enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $ciruela-700;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+// Campo de contraseña con botón de "ojo"
+.campo-clave {
+  position: relative;
+
+  .form-control { padding-right: 2.75rem; }
+  // Bootstrap pone su ícono de validación a la derecha: se corre para no tapar el ojo
+  .was-validated & .form-control { background-position: right 2.5rem center; padding-right: 4.5rem; }
+
+  &__ver {
+    position: absolute;
+    top: 50%;
+    right: .5rem;
+    translate: 0 -50%;
+    padding: .25rem .4rem;
+    border: 0;
+    background: none;
+    color: $tinta-suave;
+    border-radius: $radio-sm;
+    &:hover { color: $ciruela-700; }
+  }
+}
+
+// Barra de fuerza de la contraseña: color y ancho según data-nivel (0–4)
+$colores-fuerza: ($rojo, $rojo, $ambar, $verde, $verde);
+
+.fuerza {
+  height: .3rem;
+  margin-top: .45rem;
+  border-radius: $radio-pill;
+  background: $crema-300;
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    transition: width 400ms $curva, background-color 300ms ease;
+  }
+
+  @for $i from 0 through 4 {
+    span[data-nivel='#{$i}'] {
+      width: #{($i + 1) * 20%};
+      background: list.nth($colores-fuerza, $i + 1);
+    }
+  }
+
+  &__texto { display: block; margin-top: .3rem; font-size: .75rem; color: $tinta-suave; }
+}
+
+.alerta-form {
+  margin-top: 1rem;
+  padding: .6rem .9rem;
+  border-radius: $radio;
+  background: $naranja-claro;
+  color: $rojo;
+  font-size: .82rem;
+  font-weight: 600;
+  animation: entrar 300ms $curva;
+}
+
+// Sacudida al fallar el inicio de sesión
+.sacudir { animation: sacudir 400ms ease; }
+
+@keyframes sacudir {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+// Error propio (las .invalid-feedback de Bootstrap dependen de :invalid)
+.texto-error {
+  margin-top: .25rem;
+  font-size: .8rem;
+  color: $rojo;
+}

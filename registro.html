@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Registro e inicio de sesión | DancyPet · La casa de la mascota</title>
+  <meta name="description" content="Crea tu cuenta en DancyPet o inicia sesión para registrar a tus mascotas y revisar tus pedidos.">
+  <title>Mi cuenta | DancyPet · La casa de la mascota</title>
   <link rel="icon" href="img/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,10 +13,125 @@
 </head>
 <body>
   <header id="cabecera"></header>
-  <main id="contenido" class="container py-5">
-    <h1 class="reveal">Registro e inicio de sesión</h1>
-    <p class="lema reveal reveal--1">La casa de la mascota</p>
+
+  <main id="contenido" class="container cuenta">
+    <div class="cuenta__tarjeta">
+      <!-- Panel de bienvenida -->
+      <section class="cuenta__bienvenida" aria-labelledby="bienvenida-titulo">
+        <div class="cuenta__logo"><img src="img/logo.png" alt="" width="450" height="330"></div>
+        <h1 id="bienvenida-titulo">Únete a la familia DancyPet</h1>
+        <ul class="cuenta__beneficios">
+          <li><i class="bi bi-star" aria-hidden="true"></i>Compra sin esperar respuesta por WhatsApp</li>
+          <li><i class="bi bi-star" aria-hidden="true"></i>Registra a tus mascotas y calcula su membresía</li>
+          <li><i class="bi bi-star" aria-hidden="true"></i>Revisa tus pedidos y próximas entregas</li>
+        </ul>
+      </section>
+
+      <!-- Formularios -->
+      <section class="cuenta__formularios" id="zonaFormularios">
+        <ul class="nav pestanas" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-login" data-bs-toggle="pill" data-bs-target="#panel-login" type="button" role="tab" aria-controls="panel-login" aria-selected="false">Iniciar sesión</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-registro" data-bs-toggle="pill" data-bs-target="#panel-registro" type="button" role="tab" aria-controls="panel-registro" aria-selected="true">Crear cuenta</button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- Crear cuenta -->
+          <div class="tab-pane fade show active" id="panel-registro" role="tabpanel" aria-labelledby="tab-registro" tabindex="0">
+            <h2 class="cuenta__titulo">Crea tu cuenta</h2>
+            <form id="formRegistro" novalidate>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label for="regNombre" class="form-label">Nombre completo</label>
+                  <input type="text" class="form-control" id="regNombre" name="nombre" autocomplete="name" placeholder="María Quispe" required minlength="3">
+                  <div class="invalid-feedback">Escribe tu nombre completo (mínimo 3 letras).</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="regCorreo" class="form-label">Correo electrónico</label>
+                  <input type="email" class="form-control" id="regCorreo" name="correo" autocomplete="email" placeholder="maria@correo.com" required>
+                  <div class="invalid-feedback" id="errorCorreo">Escribe un correo válido.</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="regTelefono" class="form-label">Teléfono</label>
+                  <input type="tel" class="form-control" id="regTelefono" name="telefono" autocomplete="tel" placeholder="987 654 321" required pattern="9\d{2}\s?\d{3}\s?\d{3}" inputmode="numeric">
+                  <div class="invalid-feedback">Celular de 9 dígitos que empiece con 9.</div>
+                </div>
+                <div class="col-12">
+                  <label for="regDireccion" class="form-label">Dirección</label>
+                  <input type="text" class="form-control" id="regDireccion" name="direccion" autocomplete="street-address" placeholder="Av. Principal 123, Tablada de Lurín" required minlength="6">
+                  <div class="invalid-feedback">Escribe tu dirección para las entregas.</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="regClave" class="form-label">Contraseña</label>
+                  <div class="campo-clave">
+                    <input type="password" class="form-control" id="regClave" name="clave" autocomplete="new-password" required minlength="8" aria-describedby="fuerzaTexto">
+                    <button type="button" class="campo-clave__ver" data-ver-clave aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                  </div>
+                  <div class="fuerza" aria-hidden="true"><span id="fuerzaBarra"></span></div>
+                  <small class="fuerza__texto" id="fuerzaTexto">Mínimo 8 caracteres, con letras y números.</small>
+                </div>
+                <div class="col-md-6">
+                  <label for="regConfirmar" class="form-label">Confirmar contraseña</label>
+                  <div class="campo-clave">
+                    <input type="password" class="form-control" id="regConfirmar" name="confirmar" autocomplete="new-password" required>
+                    <button type="button" class="campo-clave__ver" data-ver-clave aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                  </div>
+                  <div class="texto-error" id="errorConfirmar" hidden>Las contraseñas no coinciden.</div>
+                </div>
+              </div>
+
+              <div class="alerta-form" id="alertaRegistro" role="alert" hidden></div>
+
+              <button type="submit" class="btn btn-primary w-100 mt-4">Crear cuenta</button>
+              <p class="cuenta__cambiar">¿Ya tienes cuenta? <button type="button" class="btn-enlace" data-ir="login">Inicia sesión</button></p>
+            </form>
+          </div>
+
+          <!-- Iniciar sesión -->
+          <div class="tab-pane fade" id="panel-login" role="tabpanel" aria-labelledby="tab-login" tabindex="0">
+            <h2 class="cuenta__titulo">Hola de nuevo</h2>
+            <form id="formLogin" novalidate>
+              <div class="mb-3">
+                <label for="logCorreo" class="form-label">Correo electrónico</label>
+                <input type="email" class="form-control" id="logCorreo" name="correo" autocomplete="username" placeholder="maria@correo.com" required>
+                <div class="invalid-feedback">Escribe tu correo.</div>
+              </div>
+              <div class="mb-3">
+                <label for="logClave" class="form-label">Contraseña</label>
+                <div class="campo-clave">
+                  <input type="password" class="form-control" id="logClave" name="clave" autocomplete="current-password" required>
+                  <button type="button" class="campo-clave__ver" data-ver-clave aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                </div>
+                <div class="invalid-feedback">Escribe tu contraseña.</div>
+              </div>
+
+              <div class="alerta-form" id="alertaLogin" role="alert" hidden></div>
+
+              <button type="submit" class="btn btn-primary w-100 mt-2">Iniciar sesión</button>
+              <p class="cuenta__demo"><i class="bi bi-info-circle" aria-hidden="true"></i> Cuenta de prueba: <strong>maria@correo.com</strong> / <strong>dancypet123</strong></p>
+              <p class="cuenta__cambiar">¿No tienes cuenta? <button type="button" class="btn-enlace" data-ir="registro">Créala aquí</button></p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Con sesión iniciada -->
+      <section class="cuenta__formularios cuenta__sesion" id="zonaSesion" hidden aria-labelledby="sesion-titulo">
+        <div class="cuenta__avatar" aria-hidden="true" id="avatar"></div>
+        <h2 class="cuenta__titulo" id="sesion-titulo"></h2>
+        <p class="text-body-secondary" id="sesionCorreo"></p>
+        <div class="d-grid gap-2 w-100">
+          <a href="mascotas.html" class="btn btn-primary"><i class="bi bi-heart me-2" aria-hidden="true"></i>Mis mascotas</a>
+          <a href="pedidos.html" class="btn btn-outline-primary"><i class="bi bi-box-seam me-2" aria-hidden="true"></i>Mis pedidos y membresías</a>
+          <button type="button" class="btn btn-link" id="btnSalir">Cerrar sesión</button>
+        </div>
+      </section>
+    </div>
   </main>
+
   <footer id="pie"></footer>
 </body>
 </html>
