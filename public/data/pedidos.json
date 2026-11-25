@@ -1,1 +1,29 @@
-[]
+[
+  {
+    "id": "DP-00128", "usuarioId": 1, "fecha": "2026-11-24T10:15:00-05:00",
+    "items": [
+      { "id": 1, "nombre": "Ricocan Adulto Carne – Saco 15 kg", "cantidad": 1, "precio": 129.9 },
+      { "id": 6, "nombre": "Ricocat Pescado – Por kilo (1 kg)", "cantidad": 2, "precio": 11.5 },
+      { "id": 12, "nombre": "Huesitos de carne – Bolsa 200 g", "cantidad": 1, "precio": 7.5 }
+    ],
+    "subtotal": 160.4, "delivery": 0, "total": 160.4, "metodoPago": "yape", "estado": "pendiente"
+  },
+  {
+    "id": "DP-00117", "usuarioId": 1, "fecha": "2026-11-10T16:40:00-05:00",
+    "items": [
+      { "id": 13, "nombre": "Snack cremoso para gato – Pack 4 sobres", "cantidad": 1, "precio": 9 },
+      { "id": 16, "nombre": "Comedero doble de acero – Unidad", "cantidad": 1, "precio": 19.9 }
+    ],
+    "subtotal": 28.9, "delivery": 5, "total": 33.9, "metodoPago": "efectivo", "estado": "entregado"
+  },
+  {
+    "id": "DP-00102", "usuarioId": 1, "fecha": "2026-10-28T09:05:00-05:00",
+    "items": [ { "id": 1, "nombre": "Ricocan Adulto Carne – Saco 15 kg", "cantidad": 1, "precio": 129.9 } ],
+    "subtotal": 129.9, "delivery": 0, "total": 129.9, "metodoPago": "plin", "estado": "entregado"
+  },
+  {
+    "id": "DP-00095", "usuarioId": 1, "fecha": "2026-10-15T18:20:00-05:00",
+    "items": [ { "id": 14, "nombre": "Polo para perro talla M – Unidad", "cantidad": 1, "precio": 25 } ],
+    "subtotal": 25, "delivery": 5, "total": 30, "metodoPago": "yape", "estado": "cancelado"
+  }
+]

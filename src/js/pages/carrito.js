@@ -1,7 +1,7 @@
 import '../main.js';
 import { Modal } from 'bootstrap';
 import { productos, config } from '../api.js';
-import { carrito, pedidos, entrega } from '../store.js';
+import { carrito, pedidos, entrega, sesion } from '../store.js';
 import { soles } from '../utils/formato.js';
 import { huella } from '../utils/huella.js';
 
@@ -219,6 +219,7 @@ function confirmarPedido() {
   });
   const pedido = pedidos.agregar({
     id: `DP-${String(Date.now()).slice(-6)}`,
+    usuarioId: sesion.actual()?.id ?? null, // sin sesión el pedido queda solo como invitado
     fecha: new Date().toISOString(),
     items,
     subtotal,

@@ -1,0 +1,244 @@
+@use '../abstracts' as *;
+
+// ---------- Membresías ----------
+.lista-membresias {
+  display: grid;
+  gap: 1rem;
+}
+
+.membresia-activa {
+  animation: entrar 500ms $curva both;
+
+  &__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: .5rem;
+
+    .panel__titulo { width: auto; }
+  }
+
+  &__detalle {
+    margin: 0 0 1rem;
+    font-size: .85rem;
+    color: $tinta-suave;
+  }
+
+  &__pausa {
+    margin: 0 0 1rem;
+    padding: .75rem 1rem;
+    border-radius: $radio;
+    background: $crema;
+    font-size: .85rem;
+    color: $tinta-suave;
+  }
+
+  &__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  // Pausada: se ve "apagada" con un filtro y rayas suaves
+  &.is-pausada {
+    background-image: repeating-linear-gradient(-45deg, transparent 0 12px, rgba($crema-300, .35) 12px 24px);
+    .membresia-activa__detalle { filter: grayscale(1); }
+  }
+
+  &.is-saliendo { animation: salir-escala 350ms ease forwards; }
+}
+
+.entregas-proximas {
+  display: grid;
+  gap: .75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+
+  @include respond(md) { grid-template-columns: repeat(2, 1fr); }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem 1rem;
+    border-radius: $radio;
+    background: $naranja-claro;
+  }
+
+  .bi { font-size: 1.25rem; color: $ciruela; }
+
+  // El camión avanza un poco al pasar el mouse
+  li:hover .bi { animation: avanzar 600ms ease; }
+
+  span:not(.chip-entrega) { display: grid; line-height: 1.2; flex: 1; }
+  small { font-size: .7rem; color: $tinta-suave; }
+  strong { font-size: .9rem; text-transform: capitalize; }
+}
+
+.chip-entrega {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .2rem .7rem;
+  border-radius: $radio-pill;
+  background: #fff;
+  color: $naranja;
+  font-size: .72rem;
+  font-weight: 800;
+  white-space: nowrap;
+
+  // Punto de color delante del texto
+  &::before {
+    content: '';
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &--camino {
+    color: $tinta;
+    &::before { background: $verde; animation: parpadeo 1.4s ease-in-out infinite; }
+  }
+}
+
+.membresia-vacia {
+  display: grid;
+  justify-items: center;
+  gap: .5rem;
+  text-align: center;
+
+  > .bi { font-size: 2.5rem; color: $ciruela-400; }
+  p { margin: 0; color: $tinta-suave; max-width: 28rem; }
+}
+
+// ---------- Historial ----------
+.historial {
+  padding: 0;
+  overflow: hidden;
+
+  &__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: 1.25rem 1.25rem 1rem;
+    @include respond(md) { padding: 1.5rem 1.5rem 1rem; }
+
+    .panel__titulo { width: auto; }
+  }
+}
+
+.filtro-estado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+
+  button {
+    padding: .3rem .8rem;
+    border: 1px solid $borde;
+    border-radius: $radio-pill;
+    background: #fff;
+    color: $tinta-suave;
+    font-size: .75rem;
+    font-weight: 700;
+    transition: background $duracion ease, color $duracion ease, border-color $duracion ease;
+
+    &:hover { border-color: $ciruela-400; }
+    &.is-activo { background: $ciruela; border-color: $ciruela; color: #fff; }
+  }
+}
+
+.tabla-pedidos {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .85rem;
+
+  th {
+    padding: .7rem 1rem;
+    background: $naranja-claro;
+    font-size: .75rem;
+    font-weight: 800;
+    color: $tinta-suave;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: .9rem 1rem;
+    border-top: 1px solid $borde;
+    vertical-align: middle;
+  }
+
+  tbody tr {
+    animation: entrar 400ms ease both;
+    animation-delay: calc(var(--i, 0) * 60ms);
+    transition: background $duracion ease;
+    &:hover { background: rgba($crema, .7); }
+  }
+
+  // Columna Estado alineada a la izquierda y con el mismo ancho en todas las filas
+  th:last-child,
+  td:last-child { width: 8.5rem; }
+
+  &__productos {
+    max-width: 16rem;
+    @include respond(md) {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  small { color: $tinta-suave; }
+
+  .fila-vacia td { text-align: center; color: $tinta-suave; padding: 2rem 1rem; }
+
+  // ---------- Celular: cada fila es una tarjeta ----------
+  @media (max-width: 767.98px) {
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+    tbody tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .5rem 1rem;
+      padding: 1rem 1.25rem;
+      border-top: 1px solid $borde;
+    }
+
+    td {
+      display: grid;
+      gap: .1rem;
+      padding: 0;
+      border: 0;
+      width: auto !important;
+
+      > span { justify-self: start; } // la etiqueta de estado no se estira
+
+      // La etiqueta sale del atributo data-label
+      &::before {
+        content: attr(data-label);
+        font-size: .68rem;
+        font-weight: 800;
+        color: $tinta-suave;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+      }
+    }
+
+    .tabla-pedidos__productos { grid-column: 1 / -1; max-width: none; }
+
+    .fila-vacia { display: block; td { display: block; &::before { content: none; } } }
+  }
+}
+
+@keyframes avanzar {
+  50% { transform: translateX(6px); }
+}
+
+@keyframes parpadeo {
+  50% { opacity: .3; }
+}

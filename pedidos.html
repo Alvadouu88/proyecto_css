@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Revisa tus membresías activas, próximas entregas e historial de pedidos en DancyPet.">
   <title>Mis pedidos y membresías | DancyPet · La casa de la mascota</title>
   <link rel="icon" href="img/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,10 +13,66 @@
 </head>
 <body>
   <header id="cabecera"></header>
-  <main id="contenido" class="container py-5">
-    <h1 class="reveal">Mis pedidos y membresías</h1>
-    <p class="lema reveal reveal--1">La casa de la mascota</p>
+
+  <main id="contenido" class="container area-cliente">
+    <aside class="lateral-cuenta" id="lateralCuenta" aria-label="Menú de mi cuenta"></aside>
+
+    <div class="area-cliente__contenido">
+      <h1 class="area-cliente__titulo mb-4">Mis pedidos y membresías</h1>
+
+      <!-- Membresías -->
+      <section aria-labelledby="membresias-titulo">
+        <h2 class="visually-hidden" id="membresias-titulo">Membresías</h2>
+        <div class="lista-membresias" id="listaMembresias" aria-live="polite">
+          <div class="cargando"><span class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando…</span></span></div>
+        </div>
+      </section>
+
+      <!-- Historial -->
+      <section class="panel mt-4 historial" aria-labelledby="historial-titulo">
+        <div class="historial__cabecera">
+          <h2 class="panel__titulo mb-0" id="historial-titulo">Historial de pedidos</h2>
+          <div class="filtro-estado" role="group" aria-label="Filtrar por estado" id="filtroEstado">
+            <button type="button" class="is-activo" data-estado="todos" aria-pressed="true">Todos</button>
+            <button type="button" data-estado="pendiente" aria-pressed="false">Pendientes</button>
+            <button type="button" data-estado="entregado" aria-pressed="false">Entregados</button>
+            <button type="button" data-estado="cancelado" aria-pressed="false">Cancelados</button>
+          </div>
+        </div>
+
+        <!-- En celular cada fila se convierte en tarjeta (CSS con data-label) -->
+        <table class="tabla-pedidos">
+          <caption class="visually-hidden">Pedidos realizados, del más reciente al más antiguo</caption>
+          <thead>
+            <tr>
+              <th scope="col">N° pedido</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Productos</th>
+              <th scope="col" class="text-end">Total</th>
+              <th scope="col">Pago</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoPedidos"></tbody>
+        </table>
+      </section>
+    </div>
   </main>
+
+  <!-- Confirmar cancelación de membresía -->
+  <div class="modal fade" id="modalCancelar" tabindex="-1" aria-labelledby="cancelarTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content confirmacion">
+        <h2 class="h5" id="cancelarTitulo">¿Cancelar la membresía de <span id="cancelarNombre"></span>?</h2>
+        <p class="text-body-secondary small">Se aplica desde el siguiente mes. Las entregas ya pagadas se respetan.</p>
+        <div class="d-flex gap-2 justify-content-center">
+          <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Volver</button>
+          <button type="button" class="btn btn-cancelado" id="btnConfirmarCancelar">Sí, cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <footer id="pie"></footer>
 </body>
 </html>
