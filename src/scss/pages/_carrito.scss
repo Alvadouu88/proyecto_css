@@ -323,3 +323,26 @@
 @keyframes salir {
   to { opacity: 0; transform: translateX(2rem); }
 }
+
+// ---------- Dirección de entrega (Direccion del usuario) ----------
+.recibe {
+  margin: 0 0 1rem;
+  font-size: .9rem;
+  color: $tinta-suave;
+  .bi { color: $ciruela; }
+}
+
+.opcion__icono--lugar {
+  background: $ciruela-100;
+  color: $ciruela;
+  font-size: 1.1rem;
+}
+
+.nueva-direccion {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed $borde;
+  animation: entrar 350ms $curva;
+
+  &[hidden] { display: none; }
+}

@@ -1,11 +1,16 @@
 import '../main.js';
 import { Modal } from 'bootstrap';
-import { productos, config } from '../api.js';
-import { carrito, pedidos, entrega, sesion } from '../store.js';
+import { Direccion } from '../modelos/index.js';
+import { catalogo, configuracion } from '../datos/repositorio.js';
+import { pedidoDelCarrito, registrarPedido } from '../servicios/compra.js';
+import { usuarioActual, direccionesDe } from '../servicios/cuenta.js';
+import { carrito } from '../store.js';
 import { soles } from '../utils/formato.js';
 import { huella } from '../utils/huella.js';
+import { avisar } from '../utils/toast.js';
 
-const [todos, ajustes] = await Promise.all([productos(), config()]);
+const [todos, ajustes, usuario] = await Promise.all([catalogo(), configuracion(), usuarioActual()]);
+const direcciones = usuario ? await direccionesDe(usuario.id) : [];
 const buscar = (id) => todos.find((p) => p.id === id);
 
 // ---------- Elementos ----------
@@ -25,12 +30,42 @@ const res = {
   boton: document.getElementById('btnConfirmar'),
 };
 
-// ---------- Cálculos (regla RN01: delivery gratis desde S/ 30) ----------
+// ---------- Cálculos: Pedido.calcularSubtotal(), calcularDelivery(c) y calcularTotal() ----------
 function calcular() {
-  const subtotal = carrito.subtotal(todos);
-  const gratis = subtotal >= ajustes.deliveryGratisDesde;
-  const delivery = subtotal === 0 || gratis ? 0 : ajustes.costoDelivery;
-  return { subtotal, delivery, gratis, total: subtotal + delivery };
+  const pedido = pedidoDelCarrito(todos, ajustes);
+  const { subtotal, costoDelivery: delivery, total } = pedido;
+  return { pedido, subtotal, delivery, total, gratis: subtotal >= ajustes.deliveryGratisDesde };
+}
+
+// ---------- Entrega: Direccion del usuario ----------
+function pintarEntrega() {
+  document.getElementById('avisoSesion').hidden = !!usuario;
+  document.getElementById('zonaEntrega').hidden = !usuario;
+  if (!usuario) {
+    res.boton.textContent = 'Inicia sesión para pedir';
+    return;
+  }
+  document.getElementById('recibe').innerHTML =
+    `<i class="bi bi-person" aria-hidden="true"></i> Recibe: <strong>${usuario.nombre}</strong> · ${usuario.telefono}`;
+  document.getElementById('listaDirecciones').innerHTML = direcciones.map((d, i) => `
+    <label class="opcion">
+      <input type="radio" name="direccionId" value="${d.id}" ${i === 0 ? 'checked' : ''}>
+      <span class="opcion__icono opcion__icono--lugar"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>
+      <span class="opcion__texto"><strong>${d.alias}${d.esPrincipal ? ' <span class="chip">Principal</span>' : ''}</strong><small>${d.texto}</small></span>
+    </label>`).join('') + `
+    <label class="opcion">
+      <input type="radio" name="direccionId" value="nueva" ${direcciones.length ? '' : 'checked'}>
+      <span class="opcion__icono opcion__icono--lugar"><i class="bi bi-plus-lg" aria-hidden="true"></i></span>
+      <span class="opcion__texto"><strong>Otra dirección</strong><small>Se guarda en tu cuenta</small></span>
+    </label>`;
+  cambiarDireccion();
+}
+
+function cambiarDireccion() {
+  const nueva = form.direccionId?.value === 'nueva';
+  document.getElementById('nuevaDireccion').hidden = !nueva;
+  form.direccion.required = nueva;
+  document.getElementById('errorDireccion').hidden = true;
 }
 
 // ---------- Lista del carrito ----------
@@ -102,11 +137,11 @@ function actualizarTodo() {
 
 // ---------- Indicador de pasos ----------
 function actualizarPasos(confirmado = false) {
-  const camposEntrega = ['nombre', 'telefono', 'direccion'].map((n) => form[n]);
+  const entregaLista = !!usuario && !!form.direccionId?.value && form.direccion.checkValidity();
   // Tras confirmar, el carrito queda vacío pero todos los pasos están completos
   const estado = confirmado ? { carrito: true, entrega: true, pago: true, confirmacion: true } : {
     carrito: carrito.items().length > 0,
-    entrega: camposEntrega.every((c) => c.checkValidity()),
+    entrega: entregaLista,
     pago: !!form.metodo.value && form.operacion.checkValidity() && form.pagaCon.checkValidity(),
     confirmacion: false,
   };
@@ -183,6 +218,7 @@ document.addEventListener('carrito:cambio', actualizarTodo);
 // ---------- Eventos del formulario ----------
 form.addEventListener('change', (e) => {
   if (e.target.name === 'metodo') cambiarMetodo();
+  if (e.target.name === 'direccionId') cambiarDireccion();
 });
 form.addEventListener('input', () => actualizarPasos());
 
@@ -194,6 +230,10 @@ form.pagaCon.addEventListener('input', () => {
 
 form.addEventListener('submit', (e) => {
   e.preventDefault();
+  if (!usuario) {
+    location.href = 'registro.html?next=carrito.html#login';
+    return;
+  }
   form.classList.add('was-validated');
   errorMetodo.hidden = !!form.metodo.value;
 
@@ -205,48 +245,42 @@ form.addEventListener('submit', (e) => {
   confirmarPedido();
 });
 
-function confirmarPedido() {
-  const { subtotal, delivery, total } = calcular();
-  const datos = {
-    nombre: form.nombre.value.trim(),
-    telefono: form.telefono.value.trim(),
-    direccion: form.direccion.value.trim(),
-    referencia: form.referencia.value.trim(),
-  };
-  const items = carrito.items().map(({ id, cantidad }) => {
-    const p = buscar(id);
-    return { id, nombre: `${p.nombre} – ${p.presentacion}`, cantidad, precio: p.precio };
-  });
-  const pedido = pedidos.agregar({
-    id: `DP-${String(Date.now()).slice(-6)}`,
-    usuarioId: sesion.actual()?.id ?? null, // sin sesión el pedido queda solo como invitado
-    fecha: new Date().toISOString(),
-    items,
-    subtotal,
-    delivery,
-    total,
-    metodoPago: form.metodo.value,
-    operacion: form.operacion.value || null,
-    entrega: datos,
-    // Yape/Plin quedan pendientes hasta que la administradora verifique el pago
-    estado: 'pendiente',
-  });
-  entrega.guardar(datos);
+async function confirmarPedido() {
+  const { pedido } = calcular();
+  // Direccion: una guardada o una nueva que se agrega a la cuenta
+  const direccion = form.direccionId.value === 'nueva'
+    ? new Direccion({
+      usuarioId: usuario.id,
+      alias: form.alias.value.trim() || 'Otra',
+      direccion: form.direccion.value.trim(),
+      referencia: form.referencia.value.trim(),
+      distrito: form.distrito.value,
+      esPrincipal: direcciones.length === 0,
+    })
+    : direcciones.find((d) => d.id === Number(form.direccionId.value));
 
-  const lineas = items.map((i) => `• ${i.cantidad} × ${i.nombre}: ${soles(i.precio * i.cantidad)}`).join('\n');
-  const mensaje = `Hola DancyPet, soy ${datos.nombre}. Hice el pedido ${pedido.id}:\n${lineas}\nTotal: ${soles(total)} (${form.metodo.value})\nDirección: ${datos.direccion}`;
+  let pago;
+  try {
+    ({ pago } = await registrarPedido({
+      pedido, usuario, direccion, metodo: form.metodo.value, numeroOperacion: form.operacion.value,
+    }));
+  } catch (error) {
+    avisar(error.message, 'bi-exclamation-triangle-fill');
+    return;
+  }
+
+  const lineas = pedido.detalles.map((d) => `• ${d.cantidad} × ${d.producto.nombre} (${d.producto.presentacion}): ${soles(d.calcularSubtotal())}`).join('\n');
+  const mensaje = `Hola DancyPet, soy ${usuario.nombre}. Hice el pedido ${pedido.numero}:\n${lineas}\nTotal: ${soles(pedido.total)} (${pago.metodo})\nDirección: ${direccion.texto}`;
   document.getElementById('btnWhatsapp').href = `${ajustes.contacto.whatsappLink}?text=${encodeURIComponent(mensaje)}`;
   document.getElementById('confirmacionTexto').innerHTML =
-    `Tu pedido <strong>${pedido.id}</strong> por <strong>${soles(total)}</strong> quedó <span class="estado--pendiente">pendiente</span>. Te avisaremos por WhatsApp cuando salga a reparto.`;
+    `Tu pedido <strong>${pedido.numero}</strong> por <strong>${soles(pedido.total)}</strong> quedó <span class="estado--pendiente">pendiente</span>. Te avisaremos por WhatsApp cuando salga a reparto.`;
 
-  carrito.vaciar();
   form.classList.remove('was-validated');
   actualizarPasos(true);
   new Modal('#modalConfirmacion').show();
 }
 
 // ---------- Inicio ----------
-const guardado = entrega.leer();
-if (guardado) for (const [k, v] of Object.entries(guardado)) if (form[k]) form[k].value = v;
+pintarEntrega();
 pintarQR();
 actualizarTodo();

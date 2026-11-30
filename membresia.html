@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Calcula y contrata la membresía DancyPet: alimento y premios para tu mascota con 2 entregas al mes.">
+  <meta name="description" content="Calcula y contrata la membresía DancyPet: el alimento de tu mascota con 2 entregas al mes y premios gratis en cada entrega.">
   <title>Membresía | DancyPet · La casa de la mascota</title>
   <link rel="icon" href="img/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,6 +17,7 @@
   <main id="contenido" class="container membresia">
     <h1 class="membresia__titulo">Contrata la membresía de tu mascota</h1>
     <p class="membresia__subtitulo">Pago mensual con 2 entregas al mes (cada 15 días). El precio se calcula automáticamente.</p>
+    <p class="aviso-premios"><span class="premio-gratis"><i class="bi bi-gift-fill" aria-hidden="true"></i> Premios gratis</span> Cada entrega trae premios de regalo para tu mascota.</p>
 
     <form id="formMembresia" class="compra__distribucion" novalidate>
       <div class="compra__pasos">
@@ -80,8 +81,9 @@
               <div class="invalid-feedback">Elige una fecha desde mañana.</div>
             </div>
             <div class="col-md-4">
-              <label for="direccion" class="form-label">Dirección de entrega</label>
-              <input type="text" id="direccion" name="direccion" class="form-control" placeholder="Av. Principal 123" required minlength="6" autocomplete="street-address">
+              <label for="direccionId" class="form-label">Dirección de entrega</label>
+              <select id="direccionId" name="direccionId" class="form-select"></select>
+              <input type="text" id="direccion" name="direccion" class="form-control mt-2" placeholder="Escribe la nueva dirección" minlength="6" autocomplete="street-address" aria-label="Nueva dirección" hidden>
               <div class="invalid-feedback">Escribe la dirección de entrega.</div>
             </div>
             <div class="col-md-4">
@@ -100,7 +102,8 @@
       <!-- Detalle del cálculo -->
       <aside class="resumen-membresia">
         <div class="panel">
-          <h2 class="panel__titulo">Detalle del cálculo</h2>
+          <h2 class="panel__titulo">Tu plan</h2>
+          <div class="racion" id="racion" aria-live="polite"></div>
           <dl class="calculo" id="calculo" aria-live="polite"></dl>
           <div class="calculo__total">
             <span>Precio mensual</span>
@@ -110,7 +113,8 @@
         </div>
         <ul class="nota-membresia">
           <li>Cambiar de plan, pausar o cancelar se aplica desde el siguiente mes; las entregas ya pagadas se respetan.</li>
-          <li>La ración es referencial y no reemplaza la recomendación de un médico veterinario.</li>
+          <li>Los premios van de regalo en cada entrega: no se cobran.</li>
+          <li>La ración es referencial (1 taza ≈ 100 g) y no reemplaza la recomendación de un médico veterinario.</li>
         </ul>
       </aside>
     </form>

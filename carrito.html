@@ -37,25 +37,46 @@
         <!-- 2. Datos de entrega -->
         <fieldset class="panel" id="panelEntrega">
           <legend class="panel__titulo">Datos de entrega</legend>
-          <div class="row g-3">
-            <div class="col-md-6">
-              <label for="nombre" class="form-label">Nombre completo</label>
-              <input type="text" class="form-control" id="nombre" name="nombre" autocomplete="name" placeholder="María Quispe" required minlength="3">
-              <div class="invalid-feedback">Escribe tu nombre completo.</div>
-            </div>
-            <div class="col-md-6">
-              <label for="telefono" class="form-label">Teléfono</label>
-              <input type="tel" class="form-control" id="telefono" name="telefono" autocomplete="tel" placeholder="987 654 321" required pattern="9\d{2}\s?\d{3}\s?\d{3}" inputmode="numeric">
-              <div class="invalid-feedback">Ingresa un celular de 9 dígitos que empiece con 9.</div>
-            </div>
-            <div class="col-md-6">
-              <label for="direccion" class="form-label">Dirección</label>
-              <input type="text" class="form-control" id="direccion" name="direccion" autocomplete="street-address" placeholder="Av. Principal 123, Tablada de Lurín" required minlength="6">
-              <div class="invalid-feedback">Escribe la dirección de entrega.</div>
-            </div>
-            <div class="col-md-6">
-              <label for="referencia" class="form-label">Referencia <span class="text-body-secondary">(opcional)</span></label>
-              <input type="text" class="form-control" id="referencia" name="referencia" placeholder="Frente al mercado">
+
+          <!-- Sin sesión: un Pedido siempre pertenece a un Usuario -->
+          <p class="aviso-sesion" id="avisoSesion" hidden>
+            <i class="bi bi-person-lock" aria-hidden="true"></i>
+            Para hacer tu pedido <a href="registro.html?next=carrito.html#login">inicia sesión</a> o
+            <a href="registro.html?next=carrito.html">crea tu cuenta</a>. Tu carrito se guarda.
+          </p>
+
+          <!-- Con sesión: quién recibe y en cuál de sus direcciones -->
+          <div id="zonaEntrega" hidden>
+            <p class="recibe" id="recibe"></p>
+            <div class="opciones-tarjeta opciones-tarjeta--2" id="listaDirecciones" role="radiogroup" aria-label="Dirección de entrega"></div>
+            <p class="metodo__error" id="errorDireccion" hidden>Elige una dirección de entrega.</p>
+
+            <div class="nueva-direccion" id="nuevaDireccion" hidden>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="direccion" class="form-label">Dirección</label>
+                  <input type="text" class="form-control" id="direccion" name="direccion" autocomplete="street-address" placeholder="Av. Principal 123" minlength="6">
+                  <div class="invalid-feedback">Escribe la dirección de entrega.</div>
+                </div>
+                <div class="col-md-6">
+                  <label for="distrito" class="form-label">Distrito</label>
+                  <select class="form-select" id="distrito" name="distrito">
+                    <option>Villa María del Triunfo</option>
+                    <option>San Juan de Miraflores</option>
+                    <option>Villa El Salvador</option>
+                    <option>Lurín</option>
+                    <option>Pachacámac</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label for="referencia" class="form-label">Referencia <span class="text-body-secondary">(opcional)</span></label>
+                  <input type="text" class="form-control" id="referencia" name="referencia" placeholder="Frente al mercado">
+                </div>
+                <div class="col-md-6">
+                  <label for="alias" class="form-label">Nombre de la dirección</label>
+                  <input type="text" class="form-control" id="alias" name="alias" placeholder="Casa, trabajo…" value="Otra">
+                </div>
+              </div>
             </div>
           </div>
         </fieldset>

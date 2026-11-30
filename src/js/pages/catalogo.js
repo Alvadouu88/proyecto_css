@@ -1,6 +1,6 @@
 import '../main.js';
 import { Offcanvas } from 'bootstrap';
-import { productos } from '../api.js';
+import { catalogo, configuracion } from '../datos/repositorio.js';
 import { tarjetaProducto, activarBotonesAgregar } from '../components/tarjetaProducto.js';
 import { huella } from '../utils/huella.js';
 import { iniciarReveal } from '../utils/reveal.js';
@@ -9,19 +9,24 @@ const POR_PAGINA = 9;
 
 // Opciones de cada grupo de filtros (valor → texto visible)
 const OPCIONES = {
-  animal:  { perros: 'Perros', gatos: 'Gatos', hamsteres: 'Hámsteres', aves: 'Aves de crianza' },
+  animal:  { perro: 'Perros', gato: 'Gatos', hamster: 'Hámsteres', ave: 'Aves de crianza' },
   linea:   { alimento: 'Alimento', premios: 'Premios', accesorios: 'Accesorios', ropa: 'Ropa' },
   formato: { kilo: 'Por kilo', saco: 'Saco', unidad: 'Unidad' },
 };
 
-// "Saco 15 kg" → saco, "Por kilo (1 kg)" → kilo, lo demás → unidad
-const formatoDe = (p) => /kilo/i.test(p.presentacion) ? 'kilo' : /saco/i.test(p.presentacion) ? 'saco' : 'unidad';
+// Valor de cada filtro según el Producto y su Categoria (diagrama de clases)
+const VALOR = {
+  animal: (p) => p.categoria.tipoAnimal,
+  linea: (p) => p.categoria.linea,
+  formato: (p) => p.formato,
+};
+let destacados = [];
 
 // Quita tildes y mayúsculas para que "hamster" encuentre "Hámster"
 const normalizar = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 const ORDENES = {
-  relevancia:    (a, b) => b.destacado - a.destacado || a.id - b.id,
+  relevancia:    (a, b) => destacados.includes(b.id) - destacados.includes(a.id) || a.id - b.id,
   'precio-asc':  (a, b) => a.precio - b.precio,
   'precio-desc': (a, b) => b.precio - a.precio,
   nombre:        (a, b) => a.nombre.localeCompare(b.nombre, 'es'),
@@ -91,10 +96,10 @@ function leerFormulario() {
 // ---------- Filtrar ----------
 function cumple(p, e, ignorar = null) {
   const q = normalizar(e.q.trim());
-  return (!q || normalizar(`${p.nombre} ${p.categoria} ${p.presentacion}`).includes(q))
-    && (ignorar === 'animal' || !e.animal.size || e.animal.has(p.animal))
-    && (ignorar === 'linea' || !e.linea.size || e.linea.has(p.linea))
-    && (ignorar === 'formato' || !e.formato.size || e.formato.has(formatoDe(p)))
+  return (!q || normalizar(`${p.nombre} ${p.categoria.nombre} ${p.presentacion}`).includes(q))
+    && (ignorar === 'animal' || !e.animal.size || e.animal.has(VALOR.animal(p)))
+    && (ignorar === 'linea' || !e.linea.size || e.linea.has(VALOR.linea(p)))
+    && (ignorar === 'formato' || !e.formato.size || e.formato.has(VALOR.formato(p)))
     && (!e.min || p.precio >= Number(e.min))
     && (!e.max || p.precio <= Number(e.max));
 }
@@ -104,7 +109,7 @@ function actualizarCuentas() {
   for (const grupo of Object.keys(OPCIONES)) {
     const base = todos.filter((p) => cumple(p, estado, grupo));
     for (const valor of Object.keys(OPCIONES[grupo])) {
-      const n = base.filter((p) => (grupo === 'formato' ? formatoDe(p) : p[grupo]) === valor).length;
+      const n = base.filter((p) => VALOR[grupo](p) === valor).length;
       form.querySelector(`[data-cuenta="${grupo}:${valor}"]`).textContent = `(${n})`;
     }
   }
@@ -228,7 +233,9 @@ activarBotonesAgregar(lista);
 // ---------- Inicio ----------
 pintarOpciones();
 try {
-  todos = await productos();
+  const c = await configuracion();
+  destacados = c.destacados;
+  todos = await catalogo();
   render({ animar: false });
 } catch {
   lista.innerHTML = '<p class="text-danger">No pudimos cargar el catálogo. Intenta de nuevo.</p>';

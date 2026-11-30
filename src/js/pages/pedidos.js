@@ -1,9 +1,11 @@
 import '../main.js';
 import { Modal } from 'bootstrap';
-import { obtener, productos, config } from '../api.js';
-import { sesion, mascotas, membresias, pedidos } from '../store.js';
+import { db, catalogo, configuracion } from '../datos/repositorio.js';
+import { pedidosDe } from '../servicios/compra.js';
+import { membresiasDe, ponerAlDia, proximasEntregas, proximaRenovacion, guardarMembresia } from '../servicios/membresias.js';
+import { sesion } from '../store.js';
 import { renderLateralCuenta, exigirSesion } from '../components/lateralCuenta.js';
-import { fechasEntrega, fechaCorta } from '../utils/membresia.js';
+import { fechaCorta } from '../utils/membresia.js';
 import { soles } from '../utils/formato.js';
 import { avisar } from '../utils/toast.js';
 
@@ -17,101 +19,120 @@ if (exigirSesion(contenido)) {
 
 async function iniciar() {
   const uid = usuario.id;
-  const [ajustes, todos, basePedidos] = await Promise.all([config(), productos(), obtener('pedidos')]);
-  let misMascotas = await mascotas.de(uid, () => obtener('mascotas'));
-  let misMembresias = await membresias.de(uid, () => obtener('membresias'));
+  const [c, productos, misPedidos, misMascotas] = await Promise.all([
+    configuracion(), catalogo({ incluirInactivos: true }), pedidosDe(uid), db.mascotas.donde((m) => m.usuarioId === uid),
+  ]);
+  const mascotaDe = (m) => misMascotas.find((x) => x.id === m.mascotaId);
+  const productoDe = (id) => productos.find((p) => p.id === Number(id));
 
-  // Pedidos del JSON + los hechos en este navegador, del más nuevo al más antiguo
-  const misPedidos = [...pedidos.locales().filter((p) => p.usuarioId === uid), ...basePedidos.filter((p) => p.usuarioId === uid)]
-    .sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+  // Renovación mensual simulada: programa entregas y registra el pago del mes que empezó
+  const misMembresias = await membresiasDe(misMascotas.map((m) => m.id));
+  for (const m of misMembresias) await ponerAlDia(m, { c, mascota: mascotaDe(m), productos });
 
   const PAGOS = { yape: 'Yape', plin: 'Plin', efectivo: 'Efectivo' };
-  const ESTADOS = {
+  const ESTADOS_PEDIDO = {
     pendiente: { texto: 'Pendiente', clase: 'estado--pendiente' },
+    confirmado: { texto: 'Confirmado', clase: 'estado--confirmado' },
+    'en camino': { texto: 'En camino', clase: 'estado--pendiente' },
     entregado: { texto: 'Entregado', clase: 'estado--confirmado' },
     cancelado: { texto: 'Cancelado', clase: 'estado--cancelado' },
   };
-  const reglas = ajustes.membresia;
+  const ESTADOS_MEMBRESIA = {
+    activa: { texto: 'Activa', clase: 'estado--confirmado' },
+    pausada: { texto: 'Pausada', clase: 'estado--pendiente' },
+    cancelada: { texto: 'Cancelada', clase: 'estado--cancelado' },
+  };
+  const ESTADOS_PAGO = { pendiente: 'por confirmar', confirmado: 'confirmado', rechazado: 'rechazado' };
 
   // ---------- Membresías ----------
   const lista = document.getElementById('listaMembresias');
   const modal = new Modal('#modalCancelar');
   let porCancelar = null;
 
-  // Próximas 2 entregas a partir de hoy, cada 15 días desde la fecha de inicio
-  function proximasEntregas(inicio) {
-    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-    return fechasEntrega(inicio, reglas.diasEntreEntregas, 60).filter((f) => f >= hoy).slice(0, 2);
-  }
-
   function tarjetaMembresia(m) {
-    const mascota = misMascotas.find((x) => x.id === m.mascotaId);
-    const producto = todos.find((p) => p.id === m.productoId);
-    const pausada = m.estado === 'pausada';
-    const entregas = pausada ? [] : proximasEntregas(m.fechaInicio);
+    const mascota = mascotaDe(m);
+    const producto = productoDe(m.productoId);
+    const pago = m.pagos.at(-1);
+    const e = ESTADOS_MEMBRESIA[m.estado];
+    const entregas = proximasEntregas(m, c);
     const diasHasta = (f) => Math.round((f - new Date()) / 86400000);
+    const cambio = m.cambioPendiente ? productoDe(m.cambioPendiente) : null;
+
+    const avisos = {
+      pausada: 'Pausada: no se renovará hasta que la reanudes. Las entregas ya pagadas se respetan.',
+      cancelada: 'Cancelada: no se renovará. Te llegan las entregas que ya pagaste.',
+    };
 
     return `
-      <article class="panel membresia-activa${pausada ? ' is-pausada' : ''}" data-id="${m.id}">
+      <article class="panel membresia-activa${m.estado !== 'activa' ? ' is-pausada' : ''}" data-id="${m.id}">
         <header class="membresia-activa__cabecera">
           <h3 class="panel__titulo mb-0">Membresía de ${mascota?.nombre ?? 'tu mascota'}</h3>
-          <span class="${pausada ? 'estado--pendiente' : 'estado--confirmado'}">${pausada ? 'Pausada' : 'Activa'}</span>
+          <span class="${e.clase}">${e.texto}</span>
         </header>
         <p class="membresia-activa__detalle">
-          ${producto?.nombre ?? 'Alimento'} · alimento ${reglas.tipos[m.tipo].nombre.toLowerCase()} · ${soles(m.precioMensual)} al mes · ${PAGOS[m.metodoPago]}
+          ${producto?.nombre ?? 'Alimento'} · alimento ${c.membresia.tipos[producto?.tipoAlimento]?.nombre.toLowerCase() ?? ''} · ${soles(m.precioMensual)} al mes
+          ${pago ? `· ${PAGOS[pago.metodo]} (${pago.periodo}: ${ESTADOS_PAGO[pago.estado]})` : ''}
+          <span class="premio-gratis premio-gratis--sm"><i class="bi bi-gift-fill" aria-hidden="true"></i> Premios gratis</span>
         </p>
-        ${pausada
-          ? '<p class="membresia-activa__pausa"><i class="bi bi-pause-circle" aria-hidden="true"></i> Sin entregas mientras esté pausada. Reanúdala cuando quieras.</p>'
-          : `<ul class="entregas-proximas">
-              ${entregas.map((f, i) => {
-                const enCamino = i === 0 && diasHasta(f) <= 2;
-                return `
-                  <li>
-                    <i class="bi bi-truck" aria-hidden="true"></i>
-                    <span><small>Próxima entrega</small><strong>${f.toLocaleDateString('es-PE', { weekday: 'short' })} ${fechaCorta(f)}</strong></span>
-                    <span class="chip-entrega ${enCamino ? 'chip-entrega--camino' : ''}">${enCamino ? 'En camino' : 'Programada'}</span>
-                  </li>`;
-              }).join('')}
-            </ul>`}
-        <div class="membresia-activa__acciones">
-          <a href="membresia.html?mascota=${m.mascotaId}" class="btn btn-outline-primary btn-sm">Cambiar plan</a>
-          <button type="button" class="btn btn-outline-primary btn-sm" data-pausar>${pausada ? 'Reanudar' : 'Pausar'}</button>
-          <button type="button" class="btn btn-link btn-sm" data-cancelar>Cancelar membresía</button>
-        </div>
+        ${cambio ? `
+          <p class="membresia-activa__cambio">
+            <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
+            Cambio pendiente a <strong>${cambio.nombre}</strong> desde la renovación del <strong>${fechaCorta(proximaRenovacion(m, c))}</strong>.
+            <button type="button" class="btn-enlace" data-deshacer>Deshacer</button>
+          </p>` : ''}
+        ${avisos[m.estado] ? `<p class="membresia-activa__pausa"><i class="bi bi-info-circle" aria-hidden="true"></i> ${avisos[m.estado]}</p>` : ''}
+        ${entregas.length ? `
+          <ul class="entregas-proximas">
+            ${entregas.map((f, i) => {
+              const enCamino = i === 0 && !f.renovacion && diasHasta(f.fecha) <= 2;
+              return `
+                <li>
+                  <i class="bi bi-truck" aria-hidden="true"></i>
+                  <span><small>${f.renovacion ? 'Al renovar' : 'Próxima entrega'}</small><strong>${f.fecha.toLocaleDateString('es-PE', { weekday: 'short' })} ${fechaCorta(f.fecha)}</strong></span>
+                  <span class="chip-entrega ${enCamino ? 'chip-entrega--camino' : ''}">${enCamino ? 'En camino' : 'Programada'}</span>
+                </li>`;
+            }).join('')}
+          </ul>` : ''}
+        ${m.estado === 'cancelada' ? '' : `
+          <div class="membresia-activa__acciones">
+            <a href="membresia.html?mascota=${m.mascotaId}" class="btn btn-outline-primary btn-sm">Cambiar plan</a>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-pausar>${m.estado === 'pausada' ? 'Reanudar' : 'Pausar'}</button>
+            <button type="button" class="btn btn-link btn-sm" data-cancelar>Cancelar membresía</button>
+          </div>`}
       </article>`;
   }
 
   function pintarMembresias() {
-    const vigentes = misMembresias.filter((m) => m.estado !== 'cancelada');
-    lista.innerHTML = vigentes.length
-      ? vigentes.map(tarjetaMembresia).join('')
+    // Las canceladas se muestran solo mientras les queden entregas ya pagadas
+    const visibles = misMembresias.filter((m) => m.estado !== 'cancelada' || proximasEntregas(m, c).length);
+    lista.innerHTML = visibles.length
+      ? visibles.map(tarjetaMembresia).join('')
       : `<div class="panel membresia-vacia">
            <i class="bi bi-calendar-heart" aria-hidden="true"></i>
-           <p><strong>Aún no tienes membresías.</strong> Recibe el alimento de tu mascota cada 15 días sin preocuparte.</p>
+           <p><strong>Aún no tienes membresías.</strong> Recibe el alimento de tu mascota cada 15 días, con premios gratis en cada entrega.</p>
            <a href="membresia.html" class="btn btn-naranja">Calcular membresía</a>
          </div>`;
   }
 
-  function guardar(m, cambios) {
-    misMembresias = misMembresias.map((x) => (x.id === m.id ? { ...x, ...cambios } : x));
-    membresias.guardarLista(uid, misMembresias);
-    // El estado de la mascota sigue al de su membresía
-    const estadoMascota = cambios.estado === 'cancelada' ? null : cambios.estado;
-    misMascotas = misMascotas.map((x) => (x.id === m.mascotaId ? { ...x, membresia: estadoMascota } : x));
-    mascotas.guardarLista(uid, misMascotas);
-  }
-
-  lista.addEventListener('click', (e) => {
+  lista.addEventListener('click', async (e) => {
     const art = e.target.closest('[data-id]');
     if (!art) return;
-    const m = misMembresias.find((x) => x.id === art.dataset.id);
-    const nombre = misMascotas.find((x) => x.id === m.mascotaId)?.nombre ?? 'tu mascota';
+    const m = misMembresias.find((x) => x.id === Number(art.dataset.id));
+    const nombre = mascotaDe(m)?.nombre ?? 'tu mascota';
 
     if (e.target.closest('[data-pausar]')) {
       const pausar = m.estado !== 'pausada';
-      guardar(m, { estado: pausar ? 'pausada' : 'activa' });
+      pausar ? m.pausar() : m.reanudar();
+      await guardarMembresia(m);
+      if (!pausar) await ponerAlDia(m, { c, mascota: mascotaDe(m), productos });
       pintarMembresias();
       avisar(pausar ? `Membresía de ${nombre} pausada` : `Membresía de ${nombre} reanudada`, pausar ? 'bi-pause-circle' : 'bi-play-circle');
+    }
+    if (e.target.closest('[data-deshacer]')) {
+      m.cambiarPlan(productoDe(m.productoId)); // volver al producto actual quita el cambio pendiente
+      await guardarMembresia(m);
+      pintarMembresias();
+      avisar('Se quitó el cambio de plan', 'bi-arrow-counterclockwise');
     }
     if (e.target.closest('[data-cancelar]')) {
       porCancelar = m;
@@ -120,18 +141,15 @@ async function iniciar() {
     }
   });
 
-  document.getElementById('btnConfirmarCancelar').addEventListener('click', () => {
-    const art = lista.querySelector(`[data-id="${porCancelar.id}"]`);
+  document.getElementById('btnConfirmarCancelar').addEventListener('click', async () => {
     modal.hide();
-    art.classList.add('is-saliendo');
-    art.addEventListener('animationend', () => {
-      guardar(porCancelar, { estado: 'cancelada' });
-      pintarMembresias();
-      avisar('Membresía cancelada', 'bi-x-circle');
-    }, { once: true });
+    porCancelar.cancelar();
+    await guardarMembresia(porCancelar);
+    pintarMembresias();
+    avisar('Membresía cancelada', 'bi-x-circle');
   });
 
-  // ---------- Historial ----------
+  // ---------- Historial: Pedido + DetallePedido + Pago ----------
   const cuerpo = document.getElementById('cuerpoPedidos');
   const filtro = document.getElementById('filtroEstado');
 
@@ -142,16 +160,17 @@ async function iniciar() {
       return;
     }
     cuerpo.innerHTML = visibles.map((p, i) => {
-      const e = ESTADOS[p.estado] ?? ESTADOS.pendiente;
-      // "Ricocan Adulto Carne 15 kg" → solo nombre + presentación corta
-      const productosTexto = p.items.map((it) => (it.cantidad > 1 ? `${it.cantidad} × ` : '') + it.nombre.replace(' – ', ' ')).join(', ');
+      const e = ESTADOS_PEDIDO[p.estado] ?? ESTADOS_PEDIDO.pendiente;
+      const productosTexto = p.detalles
+        .map((d) => `${d.cantidad > 1 ? `${d.cantidad} × ` : ''}${d.producto?.nombre ?? 'Producto'} ${d.producto?.presentacion ?? ''}`.trim())
+        .join(', ');
       return `
         <tr style="--i:${i}">
-          <td data-label="N° pedido"><strong>${p.id}</strong></td>
+          <td data-label="N° pedido"><strong>${p.numero}</strong></td>
           <td data-label="Fecha">${fechaCorta(new Date(p.fecha))}</td>
           <td data-label="Productos" class="tabla-pedidos__productos" title="${productosTexto}">${productosTexto}</td>
-          <td data-label="Total" class="text-md-end"><strong>${soles(p.total)}</strong>${p.delivery ? '<small> incl. envío</small>' : ''}</td>
-          <td data-label="Pago">${PAGOS[p.metodoPago] ?? p.metodoPago}</td>
+          <td data-label="Total" class="text-md-end"><strong>${soles(p.total)}</strong>${p.costoDelivery ? '<small> incl. envío</small>' : ''}</td>
+          <td data-label="Pago">${p.pago ? `${PAGOS[p.pago.metodo]}${p.pago.estado !== 'confirmado' ? `<small class="d-block">${ESTADOS_PAGO[p.pago.estado]}</small>` : ''}` : '—'}</td>
           <td data-label="Estado"><span class="${e.clase}">${e.texto}</span></td>
         </tr>`;
     }).join('');

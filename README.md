@@ -45,7 +45,7 @@ Los JSON se leen con `fetch`, por eso hay que abrir el proyecto con un servidor 
 | `carrito.html` | Carrito editable, datos de entrega, Yape/Plin/efectivo, delivery gratis desde S/ 30 |
 | `registro.html` | Crear cuenta e iniciar sesión (contraseñas guardadas como hash SHA-256) |
 | `mascotas.html` | Registrar, editar y eliminar mascotas (requiere sesión) |
-| `membresia.html` | Calculadora paso a paso del precio mensual y contratación |
+| `membresia.html` | Calcula la ración (gramos y tazas) y el precio mensual, con premios gratis, y contrata |
 | `pedidos.html` | Membresías con próximas entregas (pausar, reanudar, cancelar) e historial de pedidos |
 
 ## Estructura
@@ -58,11 +58,13 @@ Los JSON se leen con `fetch`, por eso hay que abrir el proyecto con un servidor 
 └─ src/
    ├─ js/
    │  ├─ main.js          se carga en todas las páginas (estilos, cabecera, pie, animaciones)
-   │  ├─ api.js           lee los JSON con fetch y los guarda en caché
-   │  ├─ store.js         carrito, sesión, mascotas, membresías y pedidos en localStorage
+   │  ├─ modelos/         clases del diagrama de clases (Usuario, Pedido, Membresia…)
+   │  ├─ datos/           repositorio: lee los JSON (tablas del ER) y devuelve objetos de las clases
+   │  ├─ servicios/       operaciones que combinan clases: cuenta, compra, ciclo de la membresía
+   │  ├─ store.js         estado de la interfaz: carrito, sesión y favoritos
    │  ├─ components/      cabecera, pie, tarjeta de producto, menú lateral de cuenta
    │  ├─ pages/           un archivo por página
-   │  └─ utils/           formato, toasts, scroll reveal, hash de clave, cálculo de membresía
+   │  └─ utils/           formato, toasts, scroll reveal, hash de clave, tazas
    └─ scss/               arquitectura 7-1
       ├─ abstracts/       variables (tokens de Figma), mapas, funciones, mixins
       ├─ vendors/         Bootstrap personalizado
@@ -70,18 +72,39 @@ Los JSON se leen con `fetch`, por eso hay que abrir el proyecto con un servidor 
       └─ main.scss
 ```
 
-## Base de datos simulada
+## Base de datos simulada y diagrama de clases
 
-- `public/data/*.json` son los datos "del servidor": productos, categorías, usuarios, mascotas, membresías, pedidos y `config.json` (reglas del negocio).
-- Lo que crea o cambia el usuario se guarda en `localStorage` con el prefijo `dp:`. Las mascotas y membresías se copian del JSON la primera vez y desde ahí se editan.
+La lógica sigue el diagrama de clases (`docs/DancyPet_diagrama_clases.drawio`) y el ER (`docs/DancyPet_diagrama_ER.drawio`):
+
+| Clase (`src/js/modelos/`) | Tabla (`public/data/`) | Métodos del diagrama |
+|---|---|---|
+| `Usuario` | `usuarios.json` | `iniciarSesion()`, `cerrarSesion()`, `esAdministradora()` |
+| `Direccion` | `direcciones.json` | — (un usuario tiene 1..* direcciones) |
+| `Mascota` | `mascotas.json` | `obtenerEtapaVida()`, `puedeTenerMembresia()` |
+| `Categoria` | `categorias.json` | — (agrupa productos; tiene `tipoAnimal`) |
+| `Producto` | `productos.json` | `hayStock()`, `descontarStock()` |
+| `Pedido` | `pedidos.json` | `agregarProducto()`, `calcularSubtotal()`, `calcularDelivery(c)`, `calcularTotal()`, `cambiarEstado()` |
+| `DetallePedido` | `detallesPedido.json` | `calcularSubtotal()` |
+| `Pago` | `pagos.json` | `confirmar()`, `rechazar()` |
+| `Membresia` | `membresias.json` | `calcularPrecio(c)`, `cambiarPlan(p)`, `pausar()`, `reanudar()`, `cancelar()`, `programarEntregas(mes)` |
+| `Entrega` | `entregas.json` | `marcarEntregada()` |
+| `Configuracion` | `config.json` | parámetros que reciben `calcularDelivery(c)` y `calcularPrecio(c)` |
+
+- `datos/repositorio.js` funciona como la base de datos: lee cada tabla con `fetch` y, la primera vez que algo cambia, la copia a `localStorage` (prefijo `dp:db:`) y sigue trabajando ahí. Asigna ids autoincrementales como una base de datos real.
+- Las clases guardan solo sus atributos (`toJSON()`): las composiciones (detalles del pedido, entregas de la membresía) van en su propia tabla, igual que en el ER.
+- **Cambio de plan:** `cambiarPlan()` deja el nuevo producto en `cambioPendiente`, que se aplica al renovar el mes siguiente. Pausar y cancelar respetan las entregas ya pagadas.
+- **Renovación mensual simulada:** al abrir *Mis pedidos*, cada membresía activa que empezó un mes nuevo programa sus 2 entregas y registra el `Pago` del mes; las entregas pasadas se marcan como entregadas.
+- Para hacer un pedido hay que iniciar sesión, porque en el diagrama todo `Pedido` pertenece a un `Usuario`.
 - Para empezar de cero: en la consola del navegador, `localStorage.clear()`.
 
 ### Reglas de negocio (`config.json`)
 
 - **RN01** Delivery gratis desde S/ 30; si no, S/ 5.
-- **Membresía:** ración diaria = peso × factor de tamaño × factor de etapa;
-  alimento = ración × 30 días × precio por kg del tipo; + premios del mes según tamaño; + S/ 5 × 2 entregas.
-  Ejemplo: perro adulto mediano de 12 kg, alimento regular → **S/ 96.40 al mes**.
+- **Membresía:** ración diaria = peso × factor de tamaño × factor de etapa (en gramos, de 5 en 5);
+  precio mensual = alimento del mes (ración × 30 días × precio por kg del tipo) + S/ 5 × 2 entregas.
+  **Los premios no se cobran:** van de regalo en cada entrega (salen del delivery).
+  Al cliente no se le muestra la fórmula: ve la ración en gramos y en tazas (1 taza ≈ 100 g), el costo del alimento, "Premios: ¡Gratis!" y el delivery.
+  Ejemplo: perro adulto mediano de 12 kg, alimento regular → 300 g al día (3 tazas) → **S/ 91.00 al mes**.
 
 ## Técnicas de CSS avanzado usadas
 

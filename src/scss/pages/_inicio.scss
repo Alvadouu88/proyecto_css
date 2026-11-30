@@ -176,3 +176,52 @@
     }
   }
 }
+
+// Sello girado "Premios gratis" sobre la banda de membresía
+.banda-membresia { position: relative; }
+
+.sello-premios {
+  position: absolute;
+  top: -1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  padding: .5rem;
+  border: 3px dashed rgba(#fff, .8);
+  border-radius: 50%;
+  background: $naranja;
+  color: $tinta;
+  font-family: $fuente-titulos;
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  text-transform: uppercase;
+  box-shadow: $sombra-alta;
+  transform: rotate(12deg);
+  animation: balanceo 3s ease-in-out infinite;
+
+  .bi { font-size: 1.3rem; }
+
+  @include respond(lg) {
+    top: -1.5rem;
+    right: auto;
+    left: 52%;
+    width: 6.5rem;
+    height: 6.5rem;
+    font-size: .9rem;
+  }
+}
+
+@keyframes balanceo {
+  0%, 100% { transform: rotate(12deg) scale(1); }
+  50%      { transform: rotate(-4deg) scale(1.06); }
+}
+
+// En celular el título deja espacio para que el sello no lo tape
+.banda-membresia h2 {
+  padding-right: 4.5rem;
+  @include respond(lg) { padding-right: 0; }
+}

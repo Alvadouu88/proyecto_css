@@ -178,3 +178,72 @@
 @keyframes pulso {
   50% { transform: scale(1.08); }
 }
+
+// ---------- Premios gratis y ración ----------
+.aviso-premios {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+  margin: -.75rem 0 1.5rem;
+  font-size: .9rem;
+  color: $tinta-suave;
+}
+
+.racion {
+  display: grid;
+  justify-items: center;
+  gap: .25rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border-radius: $radio-lg;
+  background: $crema;
+  text-align: center;
+
+  &__etiqueta { font-size: .78rem; font-weight: 700; color: $tinta-suave; }
+
+  &__gramos {
+    font-family: $fuente-titulos;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: $ciruela-700;
+  }
+
+  &__tazas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .2rem;
+    font-size: 1.35rem;
+    color: $ciruela;
+
+    // Las tazas aparecen una tras otra
+    .bi { animation: entrar 350ms $curva both; }
+    @for $i from 1 through 8 {
+      .bi:nth-child(#{$i}) { animation-delay: #{$i * 70}ms; }
+    }
+
+    // Taza parcial: contorno + taza llena recortada desde abajo según --relleno
+    .taza-parcial {
+      position: relative;
+      display: inline-grid;
+      animation: entrar 350ms $curva both;
+
+      .bi { grid-area: 1 / 1; animation: none; }
+      .bi-cup-fill { clip-path: inset(calc(100% - var(--relleno)) 0 0 0); }
+    }
+  }
+
+  &__texto { font-size: .8rem; color: $tinta-suave; }
+}
+
+.calculo__premios {
+  align-items: center;
+  margin-inline: -.5rem;
+  padding-inline: .5rem !important;
+  border-radius: $radio-sm;
+  background: $naranja-claro;
+
+  dt { color: $tinta !important; }
+}

@@ -1,5 +1,6 @@
 import '../main.js';
-import { productos, config } from '../api.js';
+import { catalogo, configuracion } from '../datos/repositorio.js';
+import { pedidoDelCarrito } from '../servicios/compra.js';
 import { carrito, favoritos } from '../store.js';
 import { tarjetaProducto, activarBotonesAgregar } from '../components/tarjetaProducto.js';
 import { soles } from '../utils/formato.js';
@@ -11,8 +12,10 @@ const contenedor = document.getElementById('producto');
 const migas = document.getElementById('migas');
 const id = Number(new URLSearchParams(location.search).get('id'));
 
-const [todos, ajustes] = await Promise.all([productos(), config()]);
+const [todos, ajustes] = await Promise.all([catalogo(), configuracion()]);
 const p = todos.find((x) => x.id === id);
+// Cada presentación (kilo, saco…) es un Producto distinto con el mismo nombre y categoría
+const mismaLinea = (x) => x.nombre === p?.nombre && x.categoriaId === p?.categoriaId;
 
 if (!p) {
   contenedor.removeAttribute('aria-busy');
@@ -28,15 +31,17 @@ if (!p) {
 }
 
 // ---------- Disponibilidad ----------
-function disponibilidad({ stock }) {
-  if (stock === 0) return '<span class="estado--cancelado">Agotado</span>';
+function disponibilidad(producto) {
+  const { stock } = producto;
+  if (!producto.hayStock()) return '<span class="estado--cancelado">Agotado</span>';
   if (stock <= 5) return `<span class="estado--pendiente">¡Últimas ${stock} unidades!</span>`;
   return `<span class="estado--confirmado">Disponible · ${stock} en stock</span>`;
 }
 
 // ---------- Aviso de delivery según lo que ya hay en el carrito ----------
 function avisoDelivery() {
-  const sub = carrito.subtotal(todos);
+  // Pedido.calcularSubtotal() sobre lo que ya hay en el carrito
+  const sub = pedidoDelCarrito(todos, ajustes).subtotal;
   const falta = ajustes.deliveryGratisDesde - sub;
   return falta <= 0
     ? `Delivery gratis en tu pedido: el subtotal supera ${soles(ajustes.deliveryGratisDesde)}.`
@@ -46,11 +51,10 @@ function avisoDelivery() {
 function pintarProducto() {
   document.title = `${p.nombre} – ${p.presentacion} | DancyPet`;
   migas.insertAdjacentHTML('beforeend', `
-    <li><a href="catalogo.html?linea=${p.linea}">${p.categoria}</a></li>
+    <li><a href="catalogo.html?linea=${p.categoria.linea}">${p.categoria.nombre}</a></li>
     <li aria-current="page">${p.nombre} – ${p.presentacion}</li>`);
 
-  // Cada presentación (kilo, saco…) es un producto distinto unido por "grupo"
-  const presentaciones = todos.filter((x) => x.grupo === p.grupo);
+  const presentaciones = todos.filter(mismaLinea);
   const esFavorito = favoritos.tiene(p.id);
 
   contenedor.removeAttribute('aria-busy');
@@ -64,7 +68,7 @@ function pintarProducto() {
     </div>
 
     <div class="ficha">
-      <p class="ficha__categoria">${p.categoria}${p.tipo ? ` · ${p.tipo[0].toUpperCase()}${p.tipo.slice(1)}` : ''}</p>
+      <p class="ficha__categoria">${p.categoria.nombre}${p.tipoAlimento ? ` · ${p.tipoAlimento[0].toUpperCase()}${p.tipoAlimento.slice(1)}` : ''}</p>
       <h1 class="ficha__titulo">${p.nombre} – ${p.presentacion}</h1>
       ${disponibilidad(p)}
       <p class="ficha__precio">${soles(p.precio)}</p>
@@ -84,11 +88,11 @@ function pintarProducto() {
         <div class="cantidad">
           <button type="button" class="cantidad__btn" data-paso="-1" aria-label="Quitar uno"><i class="bi bi-dash"></i></button>
           <label for="cantidad" class="visually-hidden">Cantidad</label>
-          <input type="number" id="cantidad" class="cantidad__valor" value="1" min="1" max="${p.stock}" inputmode="numeric" ${p.stock === 0 ? 'disabled' : ''}>
+          <input type="number" id="cantidad" class="cantidad__valor" value="1" min="1" max="${p.stock}" inputmode="numeric" ${p.hayStock() ? '' : 'disabled'}>
           <button type="button" class="cantidad__btn" data-paso="1" aria-label="Agregar uno"><i class="bi bi-plus"></i></button>
         </div>
-        <button type="submit" class="btn btn-primary" ${p.stock === 0 ? 'disabled' : ''}>
-          ${p.stock === 0 ? 'Sin stock' : 'Agregar al carrito'}
+        <button type="submit" class="btn btn-primary" ${p.hayStock() ? '' : 'disabled'}>
+          ${p.hayStock() ? 'Agregar al carrito' : 'Sin stock'}
         </button>
         <button type="button" class="favorito${esFavorito ? ' is-activo' : ''}" id="btnFavorito"
                 aria-pressed="${esFavorito}" aria-label="Guardar en favoritos">
@@ -161,8 +165,8 @@ function activarGaleria() {
 function pintarRelacionados() {
   // Mismo animal, distinto grupo; primero los de la misma línea
   const relacionados = todos
-    .filter((x) => x.animal === p.animal && x.grupo !== p.grupo)
-    .sort((a, b) => (b.linea === p.linea) - (a.linea === p.linea))
+    .filter((x) => x.categoria.tipoAnimal === p.categoria.tipoAnimal && !mismaLinea(x))
+    .sort((a, b) => (b.categoriaId === p.categoriaId) - (a.categoriaId === p.categoriaId))
     .slice(0, 4);
   if (!relacionados.length) return;
   const lista = document.getElementById('relacionados');

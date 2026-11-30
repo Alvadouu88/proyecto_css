@@ -1,8 +1,11 @@
 [
-  { "id": "perros", "nombre": "Perros", "filtro": "animal=perros" },
-  { "id": "gatos", "nombre": "Gatos", "filtro": "animal=gatos" },
-  { "id": "hamsteres", "nombre": "Hámsteres", "filtro": "animal=hamsteres" },
-  { "id": "aves", "nombre": "Aves de crianza", "filtro": "animal=aves" },
-  { "id": "premios", "nombre": "Premios", "filtro": "linea=premios" },
-  { "id": "accesorios", "nombre": "Accesorios y ropa", "filtro": "linea=accesorios,ropa" }
+  {"id": 1, "nombre": "Alimento para perros", "tipoAnimal": "perro"},
+  {"id": 2, "nombre": "Alimento para gatos", "tipoAnimal": "gato"},
+  {"id": 3, "nombre": "Alimento para hámsteres", "tipoAnimal": "hamster"},
+  {"id": 4, "nombre": "Alimento para aves", "tipoAnimal": "ave"},
+  {"id": 5, "nombre": "Premios para perros", "tipoAnimal": "perro"},
+  {"id": 6, "nombre": "Premios para gatos", "tipoAnimal": "gato"},
+  {"id": 7, "nombre": "Accesorios para perros", "tipoAnimal": "perro"},
+  {"id": 8, "nombre": "Accesorios para gatos", "tipoAnimal": "gato"},
+  {"id": 9, "nombre": "Ropa para perros", "tipoAnimal": "perro"}
 ]

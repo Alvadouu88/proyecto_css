@@ -61,3 +61,49 @@
     margin-bottom: 1.5rem;
   }
 }
+
+// ---------- Premios gratis (membresía) ----------
+// Etiqueta llamativa con brillo que cruza cada pocos segundos
+.premio-gratis {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  overflow: hidden;
+  padding: .3rem .85rem;
+  border-radius: $radio-pill;
+  background: linear-gradient(135deg, $naranja, aclarar($naranja, 25%));
+  color: $tinta;
+  font-family: $fuente-titulos;
+  font-size: .9rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 .25rem .75rem rgba($naranja, .35);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(#fff, .65) 50%, transparent 70%);
+    transform: translateX(-100%);
+    animation: brillo 3s ease-in-out infinite;
+  }
+
+  .bi { animation: latido 1.6s $curva infinite; }
+
+  &--sm {
+    margin-left: .25rem;
+    padding: .15rem .6rem;
+    font-size: .7rem;
+    vertical-align: middle;
+  }
+}
+
+.texto-premio { color: $naranja-texto; }
+
+@keyframes brillo {
+  0%, 60% { transform: translateX(-100%); }
+  100%    { transform: translateX(100%); }
+}

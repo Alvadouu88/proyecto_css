@@ -1,34 +1,13 @@
-// Reglas de negocio de la membresía (RN02 a RN05). Función pura: mismos datos → mismo precio.
-// Los factores vienen de data/config.json → "membresia".
-const redondear = (n) => Math.round(n * 100) / 100;
+// Utilidades de formato para la membresía. El cálculo del precio está en modelos/Membresia.js.
 
-export function etapaDe(meses, reglas) {
-  return Object.entries(reglas.etapas).find(([, e]) => meses <= e.hastaMeses)[0];
-}
-
-export function calcularMembresia(mascota, tipo, reglas, costoPorEntrega, entregasPorMes) {
-  const etapa = etapaDe(mascota.edadMeses, reglas);
-  const factorEtapa = reglas.etapas[etapa].factor;
-  const factorTamano = reglas.racionPorTamano[mascota.tamano];
-  const precioKg = reglas.tipos[tipo].precioKg;
-
-  // Ración diaria = peso × factor de tamaño × factor de etapa de vida
-  const racion = redondear(mascota.pesoKg * factorTamano * factorEtapa);
-  const alimento = redondear(racion * reglas.diasPorMes * precioKg);
-  const premios = reglas.premiosPorTamano[mascota.tamano];
-  const delivery = costoPorEntrega * entregasPorMes;
-
-  return {
-    etapa,
-    factorEtapa,
-    factorTamano,
-    precioKg,
-    racion,
-    alimento,
-    premios,
-    delivery,
-    total: redondear(alimento + premios + delivery),
-  };
+// 3 → "3 tazas", 1.5 → "1 ½ tazas", 0.75 → "¾ de taza" (redondeado al cuarto más cercano)
+export function tazasTexto(tazas) {
+  const cuartos = Math.max(1, Math.round(tazas * 4));
+  const enteras = Math.floor(cuartos / 4);
+  const fraccion = ['', '¼', '½', '¾'][cuartos % 4];
+  if (!enteras) return `${fraccion} de taza`;
+  const numero = fraccion ? `${enteras} ${fraccion}` : `${enteras}`;
+  return `${numero} ${enteras === 1 && !fraccion ? 'taza' : 'tazas'}`;
 }
 
 // Fechas de las entregas del primer mes: inicio y +15 días

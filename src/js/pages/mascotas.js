@@ -1,7 +1,9 @@
 import '../main.js';
 import { Modal } from 'bootstrap';
-import { obtener } from '../api.js';
-import { sesion, mascotas } from '../store.js';
+import { Mascota } from '../modelos/index.js';
+import { db, configuracion } from '../datos/repositorio.js';
+import { membresiasDe, vigenteDe, guardarMembresia } from '../servicios/membresias.js';
+import { sesion } from '../store.js';
 import { renderLateralCuenta, exigirSesion } from '../components/lateralCuenta.js';
 import { huella } from '../utils/huella.js';
 import { avisar } from '../utils/toast.js';
@@ -16,7 +18,9 @@ if (exigirSesion(contenido)) {
 
 async function iniciar() {
   const uid = usuario.id;
-  let lista = await mascotas.de(uid, () => obtener('mascotas'));
+  const c = await configuracion();
+  let lista = await db.mascotas.donde((m) => m.usuarioId === uid);
+  const membresias = await membresiasDe(lista.map((m) => m.id));
 
   const ul = document.getElementById('listaMascotas');
   const form = document.getElementById('formMascota');
@@ -28,18 +32,20 @@ async function iniciar() {
   const TAMANOS = { pequeno: 'Pequeño', mediano: 'Mediano', grande: 'Grande' };
   const ESPECIES = { perro: 'Perro', gato: 'Gato' };
 
-  // 8 → "8 meses (cachorro)", 36 → "3 años (adulto)"
-  function edadTexto(meses) {
-    const etapa = meses < 12 ? 'cachorro' : meses > 84 ? 'senior' : 'adulto';
+  // 8 → "8 meses (cachorro)", 36 → "3 años (adulto)" usando Mascota.obtenerEtapaVida()
+  function edadTexto(m) {
+    const meses = m.edadMeses;
+    const etapa = m.obtenerEtapaVida(c);
     const texto = meses < 12 ? `${meses} ${meses === 1 ? 'mes' : 'meses'}`
       : `${Math.floor(meses / 12)} ${Math.floor(meses / 12) === 1 ? 'año' : 'años'}`;
     return `${texto} (${etapa})`;
   }
 
+  // Estado de la Membresia a la que está suscrita la mascota (0..1)
   const estadoMembresia = (m) => ({
     activa: '<span class="estado--confirmado">Activa</span>',
     pausada: '<span class="estado--pendiente">Pausada</span>',
-  })[m.membresia] ?? '<span class="sin-membresia">Sin membresía</span>';
+  })[vigenteDe(membresias, m.id)?.estado] ?? '<span class="sin-membresia">Sin membresía</span>';
 
   const tarjeta = (m, i) => `
     <li class="tarjeta-mascota tarjeta-mascota--${m.especie}" style="--i:${i}" data-id="${m.id}">
@@ -52,7 +58,7 @@ async function iniciar() {
       </div>
       <ul class="tarjeta-mascota__datos" aria-label="Datos de ${m.nombre}">
         <li class="chip">${TAMANOS[m.tamano]}</li>
-        <li class="chip">${edadTexto(m.edadMeses)}</li>
+        <li class="chip">${edadTexto(m)}</li>
         <li class="chip">${m.pesoKg} kg</li>
       </ul>
       <p class="tarjeta-mascota__membresia">Membresía: ${estadoMembresia(m)}</p>
@@ -60,7 +66,7 @@ async function iniciar() {
         <button type="button" class="btn btn-outline-primary btn-sm" data-editar>Editar</button>
         <button type="button" class="btn btn-link btn-sm" data-eliminar>Eliminar</button>
       </div>
-      ${m.membresia ? '' : `<a href="membresia.html?mascota=${m.id}" class="btn btn-naranja btn-sm w-100">Contratar membresía</a>`}
+      ${vigenteDe(membresias, m.id) || !m.puedeTenerMembresia() ? '' : `<a href="membresia.html?mascota=${m.id}" class="btn btn-naranja btn-sm w-100">Contratar membresía <small>· premios gratis</small></a>`}
     </li>`;
 
   function pintar() {
@@ -102,13 +108,19 @@ async function iniciar() {
     }
   });
 
-  document.getElementById('btnConfirmarEliminar').addEventListener('click', () => {
+  document.getElementById('btnConfirmarEliminar').addEventListener('click', async () => {
+    // Si tenía membresía, se cancela (las entregas ya pagadas se respetan)
+    const vigente = vigenteDe(membresias, porEliminar.id);
+    if (vigente) {
+      vigente.cancelar();
+      await guardarMembresia(vigente);
+    }
     const li = ul.querySelector(`[data-id="${porEliminar.id}"]`);
     modal.hide();
     li.classList.add('is-saliendo');
-    li.addEventListener('animationend', () => {
+    li.addEventListener('animationend', async () => {
+      await db.mascotas.eliminar(porEliminar.id);
       lista = lista.filter((x) => x.id !== porEliminar.id);
-      mascotas.guardarLista(uid, lista);
       avisar(`${porEliminar.nombre} fue eliminado`, 'bi-trash3');
       pintar();
     }, { once: true });
@@ -116,7 +128,7 @@ async function iniciar() {
 
   document.getElementById('btnCancelar').addEventListener('click', () => abrirFormulario());
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     form.classList.add('was-validated');
     if (!form.checkValidity()) {
@@ -131,15 +143,16 @@ async function iniciar() {
       edadMeses: Number(form.edadMeses.value),
       pesoKg: Number(form.pesoKg.value),
     };
-    const id = Number(form.mascotaId.value);
+    const id = Number(form.mascotaId.value) || null;
+    const mascota = new Mascota({ id, usuarioId: uid, ...datos });
+    await db.mascotas.guardar(mascota);
     if (id) {
-      lista = lista.map((m) => (m.id === id ? { ...m, ...datos } : m));
+      lista = lista.map((m) => (m.id === id ? mascota : m));
       avisar(`Datos de ${datos.nombre} actualizados`);
     } else {
-      lista = [...lista, { id: Date.now(), usuarioId: uid, membresia: null, ...datos }];
+      lista = [...lista, mascota];
       avisar(`${datos.nombre} se unió a la familia`, 'bi-heart-fill');
     }
-    mascotas.guardarLista(uid, lista);
     pintar();
     abrirFormulario(null, { enfocar: false });
     ul.lastElementChild.previousElementSibling?.scrollIntoView({ behavior: 'smooth', block: 'center' });

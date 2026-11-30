@@ -1,17 +1,14 @@
 import '../main.js';
 import { Tab } from 'bootstrap';
-import { obtener } from '../api.js';
-import { usuarios, sesion, entrega } from '../store.js';
-import { hashClave, fuerzaClave } from '../utils/clave.js';
+import { sesion } from '../store.js';
+import { correoRegistrado, iniciarSesion, registrarUsuario } from '../servicios/cuenta.js';
+import { fuerzaClave } from '../utils/clave.js';
 import { avisar } from '../utils/toast.js';
 
 const formRegistro = document.getElementById('formRegistro');
 const formLogin = document.getElementById('formLogin');
 const destino = new URLSearchParams(location.search).get('next');
 
-// Todos los usuarios: los del JSON + los creados en este navegador
-const todosLosUsuarios = async () => [...await obtener('usuarios'), ...usuarios.locales()];
-const normalizarCorreo = (c) => c.trim().toLowerCase();
 
 // ---------- Pestañas ----------
 const irA = (cual) => Tab.getOrCreateInstance(document.getElementById(`tab-${cual}`)).show();
@@ -70,9 +67,7 @@ formRegistro.addEventListener('submit', async (e) => {
   validarClaves();
   mostrarAlerta('alertaRegistro', '');
 
-  const correo = normalizarCorreo(formRegistro.correo.value);
-  const existentes = await todosLosUsuarios();
-  if (existentes.some((u) => u.correo === correo)) {
+  if (await correoRegistrado(formRegistro.correo.value)) {
     formRegistro.correo.setCustomValidity('Ya existe');
     document.getElementById('errorCorreo').textContent = 'Ya hay una cuenta con este correo. Inicia sesión.';
   } else {
@@ -86,19 +81,17 @@ formRegistro.addEventListener('submit', async (e) => {
     return;
   }
 
-  const nuevo = {
-    id: Date.now(),
-    nombre: formRegistro.nombre.value.trim(),
-    correo,
-    telefono: formRegistro.telefono.value.replace(/\s/g, ''),
-    direccion: formRegistro.direccion.value.trim(),
-    claveHash: await hashClave(formRegistro.clave.value),
-    rol: 'cliente',
-  };
-  usuarios.agregar(nuevo);
-  entrega.guardar({ nombre: nuevo.nombre, telefono: nuevo.telefono, direccion: nuevo.direccion, referencia: '' });
-  sesion.iniciar(nuevo);
-  avisar(`¡Bienvenida/o, ${nuevo.nombre.split(' ')[0]}! Tu cuenta fue creada.`);
+  // Usuario.crear() guarda la contraseña como hash; la dirección pasa a ser su Direccion principal
+  const nuevo = await registrarUsuario(
+    {
+      nombre: formRegistro.nombre.value.trim(),
+      correo: formRegistro.correo.value,
+      telefono: formRegistro.telefono.value.replace(/\s/g, ''),
+      contrasena: formRegistro.clave.value,
+    },
+    { direccion: formRegistro.direccion.value.trim(), distrito: formRegistro.distrito.value },
+  );
+  avisar(`¡Bienvenida/o, ${nuevo.primerNombre}! Tu cuenta fue creada.`);
   setTimeout(() => { location.href = destino || 'mascotas.html'; }, 1200);
 });
 
@@ -109,9 +102,8 @@ formLogin.addEventListener('submit', async (e) => {
   mostrarAlerta('alertaLogin', '');
   if (!formLogin.checkValidity()) return;
 
-  const correo = normalizarCorreo(formLogin.correo.value);
-  const hash = await hashClave(formLogin.clave.value);
-  const usuario = (await todosLosUsuarios()).find((u) => u.correo === correo && u.claveHash === hash);
+  // Usuario.iniciarSesion(correo, contrasena) sobre cada usuario registrado
+  const usuario = await iniciarSesion(formLogin.correo.value, formLogin.clave.value);
 
   if (!usuario) {
     // Mismo mensaje para correo o clave incorrectos: no revela qué cuentas existen
@@ -122,10 +114,7 @@ formLogin.addEventListener('submit', async (e) => {
     return;
   }
 
-  sesion.iniciar(usuario);
-  // Los datos de entrega del carrito pasan a ser los de esta cuenta
-  entrega.guardar({ nombre: usuario.nombre, telefono: usuario.telefono, direccion: usuario.direccion, referencia: '' });
-  avisar(`¡Hola, ${usuario.nombre.split(' ')[0]}!`);
+  avisar(`¡Hola, ${usuario.primerNombre}!`);
   if (destino) setTimeout(() => { location.href = destino; }, 900);
 });
 

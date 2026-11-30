@@ -1,14 +1,3 @@
 [
-  {
-    "id": "M-0001",
-    "usuarioId": 1,
-    "mascotaId": 1,
-    "tipo": "regular",
-    "productoId": 2,
-    "precioMensual": 96.4,
-    "fechaInicio": "2026-11-01",
-    "direccion": "Av. Principal 123, Tablada de Lurín",
-    "metodoPago": "yape",
-    "estado": "activa"
-  }
+  {"id": 1, "mascotaId": 1, "productoId": 2, "direccionId": 1, "fechaInicio": "2026-11-01", "estado": "activa", "precioMensual": 91.0, "cambioPendiente": null}
 ]

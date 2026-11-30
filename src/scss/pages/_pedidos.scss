@@ -242,3 +242,17 @@
 @keyframes parpadeo {
   50% { opacity: .3; }
 }
+
+// Cambio de plan pendiente (Membresia.cambioPendiente)
+.membresia-activa__cambio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  margin: 0 0 1rem;
+  padding: .65rem 1rem;
+  border-radius: $radio;
+  background: $ciruela-100;
+  color: $ciruela-700;
+  font-size: .85rem;
+}

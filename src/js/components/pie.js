@@ -1,4 +1,4 @@
-import { config } from '../api.js';
+import { configuracion } from '../datos/repositorio.js';
 
 const tienda = [
   { href: 'catalogo.html', texto: 'Catálogo' },
@@ -8,7 +8,7 @@ const tienda = [
 ];
 
 export async function renderPie(contenedor = document.getElementById('pie')) {
-  const { contacto, pagos } = await config();
+  const { contacto, pagos } = await configuracion();
   contenedor.classList.add('pie');
   contenedor.id = 'contacto';
   contenedor.innerHTML = `
