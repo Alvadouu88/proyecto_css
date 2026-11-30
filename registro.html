@@ -22,7 +22,7 @@
         <h1 id="bienvenida-titulo">Únete a la familia DancyPet</h1>
         <ul class="cuenta__beneficios">
           <li><i class="bi bi-star" aria-hidden="true"></i>Compra sin esperar respuesta por WhatsApp</li>
-          <li><i class="bi bi-star" aria-hidden="true"></i>Registra a tus mascotas y calcula su membresía</li>
+          <li><i class="bi bi-star" aria-hidden="true"></i>Registra a tus mascotas y recibe premios gratis con su membresía</li>
           <li><i class="bi bi-star" aria-hidden="true"></i>Revisa tus pedidos y próximas entregas</li>
         </ul>
       </section>
@@ -59,10 +59,20 @@
                   <input type="tel" class="form-control" id="regTelefono" name="telefono" autocomplete="tel" placeholder="987 654 321" required pattern="9\d{2}\s?\d{3}\s?\d{3}" inputmode="numeric">
                   <div class="invalid-feedback">Celular de 9 dígitos que empiece con 9.</div>
                 </div>
-                <div class="col-12">
+                <div class="col-md-7">
                   <label for="regDireccion" class="form-label">Dirección</label>
-                  <input type="text" class="form-control" id="regDireccion" name="direccion" autocomplete="street-address" placeholder="Av. Principal 123, Tablada de Lurín" required minlength="6">
+                  <input type="text" class="form-control" id="regDireccion" name="direccion" autocomplete="street-address" placeholder="Av. Principal 123" required minlength="6">
                   <div class="invalid-feedback">Escribe tu dirección para las entregas.</div>
+                </div>
+                <div class="col-md-5">
+                  <label for="regDistrito" class="form-label">Distrito</label>
+                  <select class="form-select" id="regDistrito" name="distrito">
+                    <option>Villa María del Triunfo</option>
+                    <option>San Juan de Miraflores</option>
+                    <option>Villa El Salvador</option>
+                    <option>Lurín</option>
+                    <option>Pachacámac</option>
+                  </select>
                 </div>
                 <div class="col-md-6">
                   <label for="regClave" class="form-label">Contraseña</label>

@@ -1,0 +1,4 @@
+[
+  {"id": 1, "membresiaId": 1, "fechaProgramada": "2026-11-01", "numeroQuincena": 1, "estado": "entregada"},
+  {"id": 2, "membresiaId": 1, "fechaProgramada": "2026-11-16", "numeroQuincena": 2, "estado": "entregada"}
+]

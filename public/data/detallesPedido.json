@@ -1,0 +1,9 @@
+[
+  {"id": 1, "pedidoId": 128, "productoId": 1, "cantidad": 1, "precioUnitario": 129.9},
+  {"id": 2, "pedidoId": 128, "productoId": 6, "cantidad": 2, "precioUnitario": 11.5},
+  {"id": 3, "pedidoId": 128, "productoId": 12, "cantidad": 1, "precioUnitario": 7.5},
+  {"id": 4, "pedidoId": 117, "productoId": 13, "cantidad": 1, "precioUnitario": 9},
+  {"id": 5, "pedidoId": 117, "productoId": 16, "cantidad": 1, "precioUnitario": 19.9},
+  {"id": 6, "pedidoId": 102, "productoId": 1, "cantidad": 1, "precioUnitario": 129.9},
+  {"id": 7, "pedidoId": 95, "productoId": 14, "cantidad": 1, "precioUnitario": 25}
+]

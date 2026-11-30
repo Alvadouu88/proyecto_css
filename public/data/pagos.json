@@ -1,0 +1,7 @@
+[
+  {"id": 1, "pedidoId": 128, "membresiaId": null, "monto": 160.4, "fecha": "2026-11-24T10:15:00-05:00", "metodo": "yape", "numeroOperacion": "04581234", "estado": "pendiente", "periodo": null},
+  {"id": 2, "pedidoId": 117, "membresiaId": null, "monto": 33.9, "fecha": "2026-11-10T16:40:00-05:00", "metodo": "efectivo", "numeroOperacion": null, "estado": "confirmado", "periodo": null},
+  {"id": 3, "pedidoId": 102, "membresiaId": null, "monto": 129.9, "fecha": "2026-10-28T09:05:00-05:00", "metodo": "plin", "numeroOperacion": "77120934", "estado": "confirmado", "periodo": null},
+  {"id": 4, "pedidoId": 95, "membresiaId": null, "monto": 30, "fecha": "2026-10-15T18:20:00-05:00", "metodo": "yape", "numeroOperacion": "11111111", "estado": "rechazado", "periodo": null},
+  {"id": 5, "pedidoId": null, "membresiaId": 1, "monto": 91.0, "fecha": "2026-11-01T08:00:00-05:00", "metodo": "yape", "numeroOperacion": "09912345", "estado": "confirmado", "periodo": "2026-11"}
+]
