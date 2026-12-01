@@ -1,3 +1,9 @@
 [
-  {"id": 1, "nombre": "María Quispe", "correo": "maria@correo.com", "telefono": "987654321", "contrasena": "b8c0cc8eaf069321aac5a38d34ab91a4709091f87d792d00380c952e16cea352", "rol": "cliente", "fechaRegistro": "2026-09-15"}
+  {"id": 1, "nombre": "María Quispe", "correo": "maria@correo.com", "telefono": "987654321", "contrasena": "b8c0cc8eaf069321aac5a38d34ab91a4709091f87d792d00380c952e16cea352", "rol": "cliente", "fechaRegistro": "2026-09-15"},
+  {"id": 2, "nombre": "Enith Alvaro", "correo": "admin@dancypet.pe", "telefono": "930401998", "contrasena": "6051fc84a7a0d74c225fb18a496b09952da5642e60723ecae543298edd7d82d6", "rol": "administradora", "fechaRegistro": "2026-09-01"},
+  {"id": 3, "nombre": "Luis Ramos", "correo": "luis@correo.com", "telefono": "912345678", "contrasena": "b8c0cc8eaf069321aac5a38d34ab91a4709091f87d792d00380c952e16cea352", "rol": "cliente", "fechaRegistro": "2026-09-05"},
+  {"id": 4, "nombre": "Rosa Huamán", "correo": "rosa@correo.com", "telefono": "923456789", "contrasena": "b8c0cc8eaf069321aac5a38d34ab91a4709091f87d792d00380c952e16cea352", "rol": "cliente", "fechaRegistro": "2026-09-09"},
+  {"id": 5, "nombre": "Carlos Mendoza", "correo": "carlos@correo.com", "telefono": "934567890", "contrasena": "b8c0cc8eaf069321aac5a38d34ab91a4709091f87d792d00380c952e16cea352", "rol": "cliente", "fechaRegistro": "2026-09-13"},
+  {"id": 6, "nombre": "Ana Torres", "correo": "ana@correo.com", "telefono": "945678901", "contrasena": "b8c0cc8eaf069321aac5a38d34ab91a4709091f87d792d00380c952e16cea352", "rol": "cliente", "fechaRegistro": "2026-09-17"},
+  {"id": 7, "nombre": "Jorge Paredes", "correo": "jorge@correo.com", "telefono": "956789012", "contrasena": "b8c0cc8eaf069321aac5a38d34ab91a4709091f87d792d00380c952e16cea352", "rol": "cliente", "fechaRegistro": "2026-09-21"}
 ]

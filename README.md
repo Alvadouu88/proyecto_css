@@ -1,7 +1,7 @@
 # DancyPet · La casa de la mascota
 
 Tienda web de DancyPet (Tablada de Lurín): catálogo de alimento y accesorios, carrito con delivery,
-cuentas de cliente, registro de mascotas y membresía mensual de alimento.
+cuentas de cliente, registro de mascotas, membresía mensual de alimento y área de gestión para la administradora.
 Proyecto del curso **CSS avanzado**, maquetado a partir del diseño en Figma
 ([DancyPet – Diseño de entorno](https://www.figma.com/design/CiFY5xsFf0kLEwCXqN7xdZ)).
 
@@ -9,7 +9,7 @@ Proyecto del curso **CSS avanzado**, maquetado a partir del diseño en Figma
 
 | Herramienta | Uso |
 |---|---|
-| **HTML5 semántico** | 8 páginas con `header`, `main`, `nav`, `section`, `article`, `fieldset`, tablas con `caption` |
+| **HTML5 semántico** | 13 páginas con `header`, `main`, `nav`, `section`, `article`, `fieldset`, tablas con `caption` |
 | **Sass (SCSS)** | Arquitectura 7-1, módulos `@use`/`@forward`, mapas, mixins, funciones, bucles |
 | **Bootstrap 5.3** | Personalizado desde Sass (variables y `$theme-colors`), solo los módulos usados |
 | **Bootstrap Icons** | Íconos (la huella es un SVG propio) |
@@ -33,7 +33,14 @@ npm run preview   # sirve dist/ en http://localhost:4173
 
 Los JSON se leen con `fetch`, por eso hay que abrir el proyecto con un servidor (Vite) y no con doble clic en el HTML.
 
-**Cuenta de prueba:** `maria@correo.com` / `dancypet123`
+**Cuentas de prueba:**
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Cliente | `maria@correo.com` | `dancypet123` |
+| Administradora | `admin@dancypet.pe` | `admin2026` |
+
+Los otros clientes de ejemplo (`luis@`, `rosa@`, `carlos@`, `ana@`, `jorge@correo.com`) usan `dancypet123`.
 
 ## Pantallas
 
@@ -48,22 +55,36 @@ Los JSON se leen con `fetch`, por eso hay que abrir el proyecto con un servidor 
 | `membresia.html` | Calcula la ración (gramos y tazas) y el precio mensual, con premios gratis, y contrata |
 | `pedidos.html` | Membresías con próximas entregas (pausar, reanudar, cancelar) e historial de pedidos |
 
+### Área de gestión (Sprint 3 · HU14–HU17)
+
+Solo se ve con una sesión de rol `administradora` (RNF08); cualquier otra sesión ve un aviso de acceso restringido.
+Al iniciar sesión con la cuenta de administración se entra directo al panel, y el menú de cuenta de la tienda muestra "Panel de administración".
+
+| Página | Requerimiento | Qué hace |
+|---|---|---|
+| `admin.html` | RF20 | Indicadores (ingresos cobrados, pedidos, ticket promedio, membresías activas) con variación frente al periodo anterior; gráfico de ingresos por día o semana, productos más vendidos y pedidos por estado; filtro 7 días / 30 días / este mes / 90 días; lista "Por atender" |
+| `admin-productos.html` | RF17 | Registrar, editar, ocultar y eliminar productos; precio, stock, tipo de alimento y foto (del catálogo o subida, recortada a 800 × 600 con `<canvas>`). Un producto con pedidos no se borra: se oculta |
+| `admin-pedidos.html` | RF18, RN07 | Filtros y búsqueda; confirmar o rechazar pagos Yape/Plin con su número de operación; cambiar el estado. Cancelar devuelve el stock; marcar como entregado cobra el efectivo |
+| `admin-membresias.html` | RF19, RN02 | Membresías activas, pausadas y canceladas; entregas de cada quincena (1–15 y 16–fin de mes) con los kg a preparar por alimento y el botón "Marcar entregada" |
+| `admin-tarifas.html` | RF21 | Delivery, costo por entrega, precio por kg de cada tipo de alimento y factores de ración, con vista previa del precio; se guarda en `localStorage` y la usan el carrito, la calculadora y la portada |
+
 ## Estructura
 
 ```
-├─ *.html                 8 páginas (entradas de Vite)
+├─ *.html                 8 páginas del cliente + 5 de administración (entradas de Vite)
 ├─ public/
 │  ├─ data/*.json         base de datos simulada
-│  └─ img/
+│  └─ img/productos/      fotos de productos (WebP 800 × 600) y CREDITOS.md
 └─ src/
    ├─ js/
    │  ├─ main.js          se carga en todas las páginas (estilos, cabecera, pie, animaciones)
-   │  ├─ modelos/         clases del diagrama de clases (Usuario, Pedido, Membresia…)
+   │  ├─ modelo/          clases del diagrama de clases (Usuario, Pedido, Membresia…)
    │  ├─ datos/           repositorio: lee los JSON (tablas del ER) y devuelve objetos de las clases
    │  ├─ servicios/       operaciones que combinan clases: cuenta, compra, ciclo de la membresía
    │  ├─ store.js         estado de la interfaz: carrito, sesión y favoritos
    │  ├─ components/      cabecera, pie, tarjeta de producto, menú lateral de cuenta
-   │  ├─ pages/           un archivo por página
+   │  ├─ pages/           un archivo por página del cliente
+   │  ├─ admin/           páginas de la administradora, su menú lateral y los gráficos
    │  └─ utils/           formato, toasts, scroll reveal, hash de clave, tazas
    └─ scss/               arquitectura 7-1
       ├─ abstracts/       variables (tokens de Figma), mapas, funciones, mixins
@@ -76,7 +97,7 @@ Los JSON se leen con `fetch`, por eso hay que abrir el proyecto con un servidor 
 
 La lógica sigue el diagrama de clases (`docs/DancyPet_diagrama_clases.drawio`) y el ER (`docs/DancyPet_diagrama_ER.drawio`):
 
-| Clase (`src/js/modelos/`) | Tabla (`public/data/`) | Métodos del diagrama |
+| Clase (`src/js/modelo/`) | Tabla (`public/data/`) | Métodos del diagrama |
 |---|---|---|
 | `Usuario` | `usuarios.json` | `iniciarSesion()`, `cerrarSesion()`, `esAdministradora()` |
 | `Direccion` | `direcciones.json` | — (un usuario tiene 1..* direcciones) |
@@ -88,13 +109,16 @@ La lógica sigue el diagrama de clases (`docs/DancyPet_diagrama_clases.drawio`) 
 | `Pago` | `pagos.json` | `confirmar()`, `rechazar()` |
 | `Membresia` | `membresias.json` | `calcularPrecio(c)`, `cambiarPlan(p)`, `pausar()`, `reanudar()`, `cancelar()`, `programarEntregas(mes)` |
 | `Entrega` | `entregas.json` | `marcarEntregada()` |
-| `Configuracion` | `config.json` | parámetros que reciben `calcularDelivery(c)` y `calcularPrecio(c)` |
+| `Configuracion` | `config.json` | parámetros que reciben `calcularDelivery(c)` y `calcularPrecio(c)`; la administradora los cambia en *Tarifas* |
 
 - `datos/repositorio.js` funciona como la base de datos: lee cada tabla con `fetch` y, la primera vez que algo cambia, la copia a `localStorage` (prefijo `dp:db:`) y sigue trabajando ahí. Asigna ids autoincrementales como una base de datos real.
 - Las clases guardan solo sus atributos (`toJSON()`): las composiciones (detalles del pedido, entregas de la membresía) van en su propia tabla, igual que en el ER.
 - **Cambio de plan:** `cambiarPlan()` deja el nuevo producto en `cambioPendiente`, que se aplica al renovar el mes siguiente. Pausar y cancelar respetan las entregas ya pagadas.
 - **Renovación mensual simulada:** al abrir *Mis pedidos*, cada membresía activa que empezó un mes nuevo programa sus 2 entregas y registra el `Pago` del mes; las entregas pasadas se marcan como entregadas.
 - Para hacer un pedido hay que iniciar sesión, porque en el diagrama todo `Pedido` pertenece a un `Usuario`.
+- **Al renovar**, el precio de la membresía se recalcula con las tarifas vigentes, así un cambio de tarifas se aplica desde el mes siguiente (RN08).
+- Los datos de ejemplo traen 6 clientes, 49 pedidos (septiembre a noviembre de 2026) y 5 membresías para que el panel tenga qué mostrar.
+  Cuando cambian los JSON se sube `VERSION_DATOS` en `repositorio.js` y el navegador descarta sus copias locales.
 - Para empezar de cero: en la consola del navegador, `localStorage.clear()`.
 
 ### Reglas de negocio (`config.json`)
@@ -113,8 +137,10 @@ La lógica sigue el diagrama de clases (`docs/DancyPet_diagrama_clases.drawio`) 
 - **Layout:** CSS Grid (`auto-fill` + `minmax`, `grid-template-areas` en el carrito), Flexbox, `position: sticky`, `offcanvas-lg` para filtros.
 - **Selectores modernos:** `:has()` para resaltar la opción elegida, `:focus-visible`, `attr()` + `data-label` para convertir la tabla de pedidos en tarjetas en celular, contadores CSS en los pasos.
 - **Tipografía fluida** con `clamp()`; `font-variant-numeric: tabular-nums` en precios.
+- **Gráficos solo con HTML y CSS** en el panel: la altura de cada barra es `calc(var(--v) * 100%)`, crecen con `scaleY` y un retardo `calc(var(--i) * 15ms)`, tooltip con `:hover`/`:focus-visible` y vista de tabla en `<details>`.
+- **Lupa** en la foto del producto: `transform-origin: var(--x) var(--y)` actualizado con `pointermove`; solo en dispositivos con `@media (hover: hover)`.
 - **Animaciones:** `@keyframes` (entrada, flotar, latido, sacudir, pulso), transiciones con curva de rebote, scroll reveal con `IntersectionObserver`, variable `--i` para escalonar, contador de precio con `requestAnimationFrame`, QR de ejemplo dibujado con CSS Grid.
-- **Responsive:** mobile first, probado a 375 px (celular) y 1440 px (escritorio).
+- **Responsive:** mobile first, probado a 375 px (celular) y 1366/1440 px (escritorio). El menú de la administradora es un `offcanvas-lg`: panel deslizable en celular y columna fija desde 992 px (`:has()` quita esa columna cuando no hay sesión).
 
 ## Accesibilidad (RNF04)
 
@@ -122,8 +148,13 @@ La lógica sigue el diagrama de clases (`docs/DancyPet_diagrama_clases.drawio`) 
 - Enlace "Saltar al contenido", foco visible en todos los controles (también sobre la cabecera ciruela), etiquetas en todos los campos, `aria-live` en resultados y avisos.
 - `prefers-reduced-motion` desactiva las animaciones.
 
+## Fotos de productos
+
+Fotos genéricas con licencia libre (Creative Commons o dominio público) de Wikimedia Commons, recortadas a 4:3 y
+convertidas a WebP (17–130 kB). Ilustran el tipo de producto, no la marca real. Autor y licencia de cada una en
+[`public/img/productos/CREDITOS.md`](public/img/productos/CREDITOS.md). Si no hay foto, se muestra la huella.
+
 ## Pendiente
 
 - Reemplazar `public/img/logo.png` (recorte provisional) por el logo exportado de Figma.
-- Fotos reales de productos (hoy se muestra la huella).
-- Pantallas de la administradora (fuera del alcance de esta entrega).
+- Pantallas de la administradora en Figma (página 03), para que el diseño acompañe a lo ya programado.

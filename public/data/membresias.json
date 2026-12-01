@@ -1,3 +1,7 @@
 [
-  {"id": 1, "mascotaId": 1, "productoId": 2, "direccionId": 1, "fechaInicio": "2026-11-01", "estado": "activa", "precioMensual": 91.0, "cambioPendiente": null}
+  {"id": 1, "mascotaId": 1, "productoId": 2, "direccionId": 1, "fechaInicio": "2026-11-01", "estado": "activa", "precioMensual": 91.0, "cambioPendiente": null},
+  {"id": 2, "mascotaId": 3, "productoId": 1, "direccionId": 2, "fechaInicio": "2026-09-20", "estado": "activa", "precioMensual": 172.0, "cambioPendiente": null},
+  {"id": 3, "mascotaId": 4, "productoId": 18, "direccionId": 3, "fechaInicio": "2026-10-12", "estado": "activa", "precioMensual": 73.0, "cambioPendiente": null},
+  {"id": 4, "mascotaId": 5, "productoId": 3, "direccionId": 4, "fechaInicio": "2026-10-05", "estado": "pausada", "precioMensual": 80.2, "cambioPendiente": null},
+  {"id": 5, "mascotaId": 6, "productoId": 4, "direccionId": 5, "fechaInicio": "2026-09-08", "estado": "cancelada", "precioMensual": 71.42, "cambioPendiente": null}
 ]

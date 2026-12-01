@@ -1,8 +1,11 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
-// Las 8 pantallas del cliente (diseño en Figma, página 02)
-const paginas = ['index', 'catalogo', 'producto', 'carrito', 'registro', 'mascotas', 'membresia', 'pedidos'];
+// 8 pantallas del cliente (Figma, página 02) y 5 de la administradora (Sprint 3)
+const paginas = [
+  'index', 'catalogo', 'producto', 'carrito', 'registro', 'mascotas', 'membresia', 'pedidos',
+  'admin', 'admin-productos', 'admin-pedidos', 'admin-membresias', 'admin-tarifas',
+];
 
 export default defineConfig({
   base: './',

@@ -1,3 +1,8 @@
 [
-  {"id": 1, "usuarioId": 1, "alias": "Casa", "direccion": "Av. Principal 123", "referencia": "Frente al mercado", "distrito": "Villa María del Triunfo", "esPrincipal": true}
+  {"id": 1, "usuarioId": 1, "alias": "Casa", "direccion": "Av. Principal 123", "referencia": "Frente al mercado", "distrito": "Villa María del Triunfo", "esPrincipal": true},
+  {"id": 2, "usuarioId": 3, "alias": "Casa", "direccion": "Jr. Los Pinos 456", "referencia": "Al lado de la bodega Rosita", "distrito": "Villa María del Triunfo", "esPrincipal": true},
+  {"id": 3, "usuarioId": 4, "alias": "Casa", "direccion": "Calle Las Flores 89", "referencia": "Portón verde", "distrito": "Villa María del Triunfo", "esPrincipal": true},
+  {"id": 4, "usuarioId": 5, "alias": "Casa", "direccion": "Av. 26 de Noviembre 1020", "referencia": "Frente al colegio", "distrito": "Villa María del Triunfo", "esPrincipal": true},
+  {"id": 5, "usuarioId": 6, "alias": "Casa", "direccion": "Psje. San Martín 12", "referencia": "Segundo piso", "distrito": "Villa María del Triunfo", "esPrincipal": true},
+  {"id": 6, "usuarioId": 7, "alias": "Casa", "direccion": "Mz. B Lt. 7, AA.HH. Nueva Esperanza", "referencia": "Cerca al paradero Mormones", "distrito": "Villa María del Triunfo", "esPrincipal": true}
 ]
