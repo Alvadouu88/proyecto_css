@@ -1,6 +1,6 @@
 // "Base de datos" simulada. Cada tabla del diagrama ER es un JSON en public/data/.
 // La primera vez que algo cambia, la tabla se copia a localStorage y desde ahí se lee y escribe.
-// Lo que sale de aquí son objetos de las clases del diagrama (src/js/modelos).
+// Lo que sale de aquí son objetos de las clases del diagrama (src/js/modelo).
 import {
   Configuracion, Usuario, Direccion, Mascota, Categoria, Producto,
   Pedido, DetallePedido, Pago, Membresia, Entrega,
@@ -65,21 +65,42 @@ export const db = {
   entregas: new Tabla('entregas', Entrega),
 };
 
+// Configuracion: config.json, o la versión que guardó la administradora (RF21) en localStorage
 let configCache;
 export async function configuracion() {
-  configCache ??= leerJSON('config').then((d) => new Configuracion(d));
+  const local = localStorage.getItem(`${PREFIJO}config`);
+  configCache ??= (local ? Promise.resolve(JSON.parse(local)) : leerJSON('config')).then((d) => new Configuracion(d));
   return configCache;
+}
+
+export async function guardarConfiguracion(c) {
+  localStorage.setItem(`${PREFIJO}config`, JSON.stringify(c));
+  configCache = Promise.resolve(c);
 }
 
 // Productos activos con su Categoria asociada (relación "agrupa")
 export async function catalogo({ incluirInactivos = false } = {}) {
-  const [productos, categorias] = await Promise.all([db.productos.todos(), db.categorias.todos()]);
+  const [productos, categorias, originales] = await Promise.all([db.productos.todos(), db.categorias.todos(), leerJSON('productos')]);
   return productos
     .filter((p) => incluirInactivos || p.activo)
-    .map((p) => Object.assign(p, { categoria: categorias.find((c) => c.id === p.categoriaId) }));
+    .map((p) => {
+      // Copias guardadas antes de que existieran las fotos: toman la imagen del JSON original
+      p.imagen ||= originales.find((o) => o.id === p.id)?.imagen ?? '';
+      return Object.assign(p, { categoria: categorias.find((c) => c.id === p.categoriaId) });
+    });
 }
 
 // Limpia datos de la versión anterior del proyecto (antes de usar las clases del diagrama)
 for (const clave of Object.keys(localStorage)) {
   if (/^dp:(usuarios|pedidos|entrega|mascotas:|membresias:)/.test(clave)) localStorage.removeItem(clave);
+}
+
+// Cuando cambian los JSON de ejemplo (p. ej. al sumar la cuenta de administradora y más pedidos
+// en el Sprint 3) se descartan las copias locales para que se carguen los datos nuevos.
+const VERSION_DATOS = '4';
+if (localStorage.getItem('dp:version-datos') !== VERSION_DATOS) {
+  for (const clave of Object.keys(localStorage)) {
+    if (clave.startsWith(PREFIJO) || clave === 'dp:sesion') localStorage.removeItem(clave);
+  }
+  localStorage.setItem('dp:version-datos', VERSION_DATOS);
 }

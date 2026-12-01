@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Panel | Administración DancyPet</title>
+  <link rel="icon" href="img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <script type="module" src="/src/js/admin/panel.js"></script>
+</head>
+<body class="admin">
+  <aside class="lateral-admin offcanvas-lg offcanvas-start" tabindex="-1" id="lateralAdmin" aria-label="Menú de administración"></aside>
+
+  <div class="admin__principal">
+    <header class="admin-barra" id="barraAdmin"></header>
+
+    <main id="contenido" class="admin-contenido">
+      <div class="admin-cabecera">
+        <div>
+          <h1 class="admin-cabecera__titulo">Panel</h1>
+          <p class="admin-cabecera__subtitulo" id="saludo">Así va DancyPet.</p>
+        </div>
+        <div class="filtro-estado filtro-periodo" role="group" aria-label="Periodo" id="filtroPeriodo">
+          <button type="button" data-periodo="7" aria-pressed="false">7 días</button>
+          <button type="button" data-periodo="30" class="is-activo" aria-pressed="true">30 días</button>
+          <button type="button" data-periodo="mes" aria-pressed="false">Este mes</button>
+          <button type="button" data-periodo="90" aria-pressed="false">90 días</button>
+        </div>
+      </div>
+
+      <!-- Indicadores -->
+      <section aria-labelledby="kpis-titulo">
+        <h2 class="visually-hidden" id="kpis-titulo">Indicadores del periodo</h2>
+        <div class="rejilla-kpi" id="kpis" aria-live="polite">
+          <div class="cargando"><span class="spinner-border text-primary" role="status"><span class="visually-hidden">Cargando…</span></span></div>
+        </div>
+      </section>
+
+      <div class="panel-rejilla">
+        <!-- Ingresos -->
+        <section class="panel panel-rejilla__ancho" aria-labelledby="ingresos-titulo">
+          <div class="panel-grafico__cabecera">
+            <h2 class="panel__titulo mb-0" id="ingresos-titulo">Ingresos cobrados</h2>
+            <p class="panel-grafico__nota" id="ingresosNota"></p>
+          </div>
+          <div id="graficoIngresos"></div>
+        </section>
+
+        <!-- Por atender -->
+        <section class="panel" aria-labelledby="atender-titulo">
+          <h2 class="panel__titulo" id="atender-titulo">Por atender</h2>
+          <ul class="lista-atender" id="porAtender"></ul>
+        </section>
+
+        <!-- Más vendidos -->
+        <section class="panel" aria-labelledby="vendidos-titulo">
+          <h2 class="panel__titulo" id="vendidos-titulo">Productos más vendidos</h2>
+          <div id="masVendidos"></div>
+        </section>
+
+        <!-- Pedidos por estado -->
+        <section class="panel" aria-labelledby="estados-titulo">
+          <h2 class="panel__titulo" id="estados-titulo">Pedidos por estado</h2>
+          <div id="porEstado"></div>
+        </section>
+
+        <!-- Membresías -->
+        <section class="panel" aria-labelledby="membresias-titulo">
+          <h2 class="panel__titulo" id="membresias-titulo">Membresías</h2>
+          <div id="resumenMembresias"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

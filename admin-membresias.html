@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Membresías | Administración DancyPet</title>
+  <link rel="icon" href="img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <script type="module" src="/src/js/admin/membresias.js"></script>
+</head>
+<body class="admin">
+  <aside class="lateral-admin offcanvas-lg offcanvas-start" tabindex="-1" id="lateralAdmin" aria-label="Menú de administración"></aside>
+
+  <div class="admin__principal">
+    <header class="admin-barra" id="barraAdmin"></header>
+
+    <main id="contenido" class="admin-contenido">
+      <div class="admin-cabecera">
+        <div>
+          <h1 class="admin-cabecera__titulo">Membresías</h1>
+          <p class="admin-cabecera__subtitulo">Cada membresía tiene dos entregas al mes, una cada 15 días. Prepara con anticipación lo de cada quincena.</p>
+        </div>
+      </div>
+
+      <div class="resumen-chips" id="resumenMembresias"></div>
+
+      <!-- Entregas de la quincena -->
+      <section class="panel mb-4" id="entregas" aria-labelledby="quincena-titulo">
+        <div class="quincena__cabecera">
+          <button type="button" class="btn-icono" id="quincenaAnterior" aria-label="Quincena anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+          <div class="text-center">
+            <h2 class="panel__titulo mb-0" id="quincena-titulo">Entregas de la quincena</h2>
+            <p class="quincena__rango" id="quincenaRango" aria-live="polite"></p>
+          </div>
+          <button type="button" class="btn-icono" id="quincenaSiguiente" aria-label="Quincena siguiente"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+        </div>
+        <div class="quincena">
+          <div class="quincena__preparar" id="preparar"></div>
+          <ol class="quincena__dias" id="listaEntregas"></ol>
+        </div>
+      </section>
+
+      <!-- Todas las membresías -->
+      <section class="panel" aria-labelledby="lista-titulo">
+        <div class="historial__cabecera">
+          <h2 class="panel__titulo mb-0" id="lista-titulo">Todas las membresías</h2>
+          <div class="filtro-estado" role="group" aria-label="Filtrar por estado" id="filtroMembresias">
+            <button type="button" class="is-activo" data-estado="todas" aria-pressed="true">Todas</button>
+            <button type="button" data-estado="activa" aria-pressed="false">Activas</button>
+            <button type="button" data-estado="pausada" aria-pressed="false">Pausadas</button>
+            <button type="button" data-estado="cancelada" aria-pressed="false">Canceladas</button>
+          </div>
+        </div>
+        <table class="tabla-pedidos tabla-admin">
+          <caption class="visually-hidden">Membresías de todos los clientes</caption>
+          <thead>
+            <tr>
+              <th scope="col">Mascota</th>
+              <th scope="col">Cliente</th>
+              <th scope="col">Plan</th>
+              <th scope="col" class="text-end">Al mes</th>
+              <th scope="col">Pago del mes</th>
+              <th scope="col">Próxima entrega</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoMembresias"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

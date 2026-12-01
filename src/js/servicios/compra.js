@@ -1,5 +1,5 @@
 // Compra: arma un Pedido con sus DetallePedido desde el carrito y lo registra con su Pago.
-import { Pedido, Pago } from '../modelos/index.js';
+import { Pedido, Pago } from '../modelo/index.js';
 import { db, catalogo } from '../datos/repositorio.js';
 import { carrito } from '../store.js';
 

@@ -30,8 +30,9 @@ export const carrito = {
 // Sesión actual: solo datos públicos del Usuario, nunca la contraseña
 export const sesion = {
   actual: () => leer('sesion', null),
+  esAdministradora: () => leer('sesion', null)?.rol === 'administradora',
   iniciar(u) {
-    guardar('sesion', { id: u.id, nombre: u.nombre, correo: u.correo });
+    guardar('sesion', { id: u.id, nombre: u.nombre, correo: u.correo, rol: u.rol });
     document.dispatchEvent(new CustomEvent('sesion:cambio'));
   },
   cerrar() {

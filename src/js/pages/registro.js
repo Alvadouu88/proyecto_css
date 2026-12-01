@@ -115,7 +115,9 @@ formLogin.addEventListener('submit', async (e) => {
   }
 
   avisar(`¡Hola, ${usuario.primerNombre}!`);
-  if (destino) setTimeout(() => { location.href = destino; }, 900);
+  // La administradora entra directo a su panel (o a la página de administración que pidió)
+  const ir = destino || (usuario.esAdministradora() ? 'admin.html' : '');
+  if (ir) setTimeout(() => { location.href = ir; }, 900);
 });
 
 // ---------- Vista según la sesión ----------

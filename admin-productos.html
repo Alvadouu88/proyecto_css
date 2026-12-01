@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Productos | Administración DancyPet</title>
+  <link rel="icon" href="img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <script type="module" src="/src/js/admin/productos.js"></script>
+</head>
+<body class="admin">
+  <aside class="lateral-admin offcanvas-lg offcanvas-start" tabindex="-1" id="lateralAdmin" aria-label="Menú de administración"></aside>
+
+  <div class="admin__principal">
+    <header class="admin-barra" id="barraAdmin"></header>
+
+    <main id="contenido" class="admin-contenido">
+      <div class="admin-cabecera">
+        <div>
+          <h1 class="admin-cabecera__titulo">Productos</h1>
+          <p class="admin-cabecera__subtitulo">Registra productos, actualiza precios, fotos y disponibilidad. Cada presentación (kilo, saco…) es un producto.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btnNuevo"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Nuevo producto</button>
+      </div>
+
+      <section class="panel" aria-labelledby="lista-titulo">
+        <h2 class="visually-hidden" id="lista-titulo">Lista de productos</h2>
+        <div class="admin-filtros">
+          <div class="buscador buscador--claro">
+            <label for="buscarProducto" class="visually-hidden">Buscar producto</label>
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input id="buscarProducto" type="search" class="form-control" placeholder="Buscar por nombre…">
+          </div>
+          <div>
+            <label for="filtroCategoria" class="visually-hidden">Categoría</label>
+            <select id="filtroCategoria" class="form-select"><option value="">Todas las categorías</option></select>
+          </div>
+          <div class="filtro-estado" role="group" aria-label="Filtrar por disponibilidad" id="filtroStock">
+            <button type="button" class="is-activo" data-filtro="todos" aria-pressed="true">Todos</button>
+            <button type="button" data-filtro="bajo" aria-pressed="false">Poco stock</button>
+            <button type="button" data-filtro="agotado" aria-pressed="false">Agotados</button>
+            <button type="button" data-filtro="inactivo" aria-pressed="false">Ocultos</button>
+          </div>
+        </div>
+        <p class="admin-conteo" id="conteo" aria-live="polite"></p>
+
+        <table class="tabla-pedidos tabla-admin">
+          <caption class="visually-hidden">Productos del catálogo</caption>
+          <thead>
+            <tr>
+              <th scope="col">Producto</th>
+              <th scope="col">Categoría</th>
+              <th scope="col" class="text-end">Precio</th>
+              <th scope="col" class="text-end">Stock</th>
+              <th scope="col">En tienda</th>
+              <th scope="col"><span class="visually-hidden">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoProductos"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <!-- Crear / editar producto -->
+  <div class="modal fade" id="modalProducto" tabindex="-1" aria-labelledby="productoTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <form class="modal-content needs-validation" id="formProducto" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="productoTitulo">Nuevo producto</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-producto">
+            <!-- Foto -->
+            <fieldset class="form-producto__foto">
+              <legend class="form-label">Foto</legend>
+              <div class="vista-foto" id="vistaFoto"></div>
+              <label for="fotoExistente" class="form-label small mt-2">Elegir una foto del catálogo</label>
+              <select id="fotoExistente" class="form-select form-select-sm"><option value="">Sin foto (huella)</option></select>
+              <label for="fotoArchivo" class="btn btn-outline-primary btn-sm w-100 mt-2">
+                <i class="bi bi-upload me-1" aria-hidden="true"></i> Subir otra foto
+              </label>
+              <input type="file" id="fotoArchivo" accept="image/*" class="visually-hidden">
+              <p class="form-text">Se recorta a 4:3 y se reduce a 800 × 600 px.</p>
+            </fieldset>
+
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="pNombre" class="form-label">Nombre</label>
+                <input id="pNombre" name="nombre" class="form-control" required maxlength="60">
+                <div class="invalid-feedback">Escribe el nombre del producto.</div>
+              </div>
+              <div class="col-sm-6">
+                <label for="pCategoria" class="form-label">Categoría</label>
+                <select id="pCategoria" name="categoriaId" class="form-select" required></select>
+              </div>
+              <div class="col-sm-6">
+                <label for="pTipo" class="form-label">Tipo de alimento</label>
+                <select id="pTipo" name="tipoAlimento" class="form-select" aria-describedby="ayudaTipo">
+                  <option value="">No aplica</option>
+                  <option value="basico">Básico</option>
+                  <option value="regular">Regular</option>
+                  <option value="premium">Premium</option>
+                </select>
+                <div class="form-text" id="ayudaTipo">Solo los alimentos con tipo se ofrecen en la membresía.</div>
+              </div>
+              <div class="col-12">
+                <label for="pDescripcion" class="form-label">Descripción</label>
+                <textarea id="pDescripcion" name="descripcion" class="form-control" rows="2" maxlength="200"></textarea>
+              </div>
+              <div class="col-sm-6">
+                <label for="pUnidad" class="form-label">Presentación</label>
+                <select id="pUnidad" name="unidad" class="form-select" required>
+                  <option value="kg">Por kilo</option>
+                  <option value="saco">Saco</option>
+                  <option value="bolsa">Bolsa</option>
+                  <option value="unidad">Unidad</option>
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label for="pContenido" class="form-label">Contenido (kg)</label>
+                <input id="pContenido" name="contenidoKg" type="number" class="form-control" min="0.05" step="0.05" inputmode="decimal">
+                <div class="invalid-feedback">Indica cuántos kg trae el saco o la bolsa.</div>
+              </div>
+              <div class="col-sm-6">
+                <label for="pPrecio" class="form-label">Precio (S/)</label>
+                <input id="pPrecio" name="precio" type="number" class="form-control" min="0.1" step="0.1" required inputmode="decimal">
+                <div class="invalid-feedback">El precio debe ser mayor a 0.</div>
+              </div>
+              <div class="col-sm-6">
+                <label for="pStock" class="form-label">Stock</label>
+                <input id="pStock" name="stock" type="number" class="form-control" min="0" step="1" required inputmode="numeric">
+                <div class="invalid-feedback">El stock no puede ser negativo.</div>
+              </div>
+              <div class="col-12">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" id="pActivo" name="activo" checked>
+                  <label class="form-check-label" for="pActivo">Mostrar en la tienda</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Eliminar -->
+  <div class="modal fade" id="modalEliminar" tabindex="-1" aria-labelledby="eliminarTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content confirmacion">
+        <h2 class="h5" id="eliminarTitulo">¿Eliminar <span id="eliminarNombre"></span>?</h2>
+        <p class="text-body-secondary small" id="eliminarTexto"></p>
+        <div class="d-flex gap-2 justify-content-center">
+          <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Volver</button>
+          <button type="button" class="btn btn-cancelado" id="btnConfirmarEliminar">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

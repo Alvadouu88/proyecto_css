@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Pedidos | Administración DancyPet</title>
+  <link rel="icon" href="img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <script type="module" src="/src/js/admin/pedidos.js"></script>
+</head>
+<body class="admin">
+  <aside class="lateral-admin offcanvas-lg offcanvas-start" tabindex="-1" id="lateralAdmin" aria-label="Menú de administración"></aside>
+
+  <div class="admin__principal">
+    <header class="admin-barra" id="barraAdmin"></header>
+
+    <main id="contenido" class="admin-contenido">
+      <div class="admin-cabecera">
+        <div>
+          <h1 class="admin-cabecera__titulo">Pedidos</h1>
+          <p class="admin-cabecera__subtitulo">Confirma los pagos con Yape o Plin revisando el número de operación y actualiza el estado de cada pedido.</p>
+        </div>
+      </div>
+
+      <div class="resumen-chips" id="resumenPedidos" aria-live="polite"></div>
+
+      <section class="panel" aria-labelledby="lista-titulo">
+        <h2 class="visually-hidden" id="lista-titulo">Lista de pedidos</h2>
+        <div class="admin-filtros">
+          <div class="buscador buscador--claro">
+            <label for="buscarPedido" class="visually-hidden">Buscar pedido</label>
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input id="buscarPedido" type="search" class="form-control" placeholder="N° de pedido o cliente…">
+          </div>
+          <div class="filtro-estado" role="group" aria-label="Filtrar pedidos" id="filtroPedidos">
+            <button type="button" data-filtro="todos" aria-pressed="true" class="is-activo">Todos</button>
+            <button type="button" data-filtro="pago" aria-pressed="false">Pago por confirmar</button>
+            <button type="button" data-filtro="por-despachar" aria-pressed="false">Por despachar</button>
+            <button type="button" data-filtro="en camino" aria-pressed="false">En camino</button>
+            <button type="button" data-filtro="entregado" aria-pressed="false">Entregados</button>
+            <button type="button" data-filtro="cancelado" aria-pressed="false">Cancelados</button>
+          </div>
+        </div>
+        <p class="admin-conteo" id="conteo" aria-live="polite"></p>
+
+        <table class="tabla-pedidos tabla-admin">
+          <caption class="visually-hidden">Pedidos recibidos, del más reciente al más antiguo</caption>
+          <thead>
+            <tr>
+              <th scope="col">Pedido</th>
+              <th scope="col">Cliente</th>
+              <th scope="col">Productos</th>
+              <th scope="col" class="text-end">Total</th>
+              <th scope="col">Pago</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoPedidos"></tbody>
+        </table>
+        <div class="text-center mt-3"><button type="button" class="btn btn-outline-primary btn-sm" id="btnMas" hidden>Ver más pedidos</button></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Detalle del pedido -->
+  <div class="modal fade" id="modalDetalle" tabindex="-1" aria-labelledby="detalleTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="detalleTitulo">Pedido</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body" id="detalleCuerpo"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmar cancelación -->
+  <div class="modal fade" id="modalCancelar" tabindex="-1" aria-labelledby="cancelarTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content confirmacion">
+        <h2 class="h5" id="cancelarTitulo">¿Cancelar el pedido <span id="cancelarNumero"></span>?</h2>
+        <p class="text-body-secondary small">Los productos vuelven al stock y el pago pendiente se marca como rechazado.</p>
+        <div class="d-flex gap-2 justify-content-center">
+          <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Volver</button>
+          <button type="button" class="btn btn-cancelado" id="btnConfirmarCancelar">Sí, cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -5,6 +5,7 @@ import { carrito, favoritos } from '../store.js';
 import { tarjetaProducto, activarBotonesAgregar } from '../components/tarjetaProducto.js';
 import { soles } from '../utils/formato.js';
 import { huella } from '../utils/huella.js';
+import { fotoProducto } from '../utils/foto.js';
 import { avisar } from '../utils/toast.js';
 import { iniciarReveal } from '../utils/reveal.js';
 
@@ -60,11 +61,10 @@ function pintarProducto() {
   contenedor.removeAttribute('aria-busy');
   contenedor.innerHTML = `
     <div class="galeria">
-      <div class="galeria__principal" id="imagenPrincipal">${huella()}</div>
-      <div class="galeria__miniaturas" role="group" aria-label="Vistas del producto">
-        ${[1, 2, 3, 4].map((n) => `
-          <button type="button" class="galeria__mini${n === 1 ? ' is-activa' : ''}" aria-label="Vista ${n}" aria-pressed="${n === 1}">${huella()}</button>`).join('')}
-      </div>
+      <figure class="galeria__principal${p.imagen ? ' galeria__principal--foto' : ''}" id="imagenPrincipal">
+        ${fotoProducto(p, { alt: `${p.nombre}, ${p.presentacion}`, lazy: false })}
+        ${p.imagen ? '<figcaption class="galeria__ayuda"><i class="bi bi-zoom-in" aria-hidden="true"></i> Pasa el cursor para ver de cerca</figcaption>' : ''}
+      </figure>
     </div>
 
     <div class="ficha">
@@ -146,19 +146,14 @@ function activarCompra() {
   });
 }
 
-// Las miniaturas cambian la vista principal (con fotos reales cambiaría el src)
+// Lupa: la foto se amplía siguiendo al cursor (variables CSS --x y --y)
 function activarGaleria() {
   const principal = document.getElementById('imagenPrincipal');
-  document.querySelector('.galeria__miniaturas').addEventListener('click', (e) => {
-    const b = e.target.closest('.galeria__mini');
-    if (!b) return;
-    document.querySelectorAll('.galeria__mini').forEach((m) => {
-      m.classList.toggle('is-activa', m === b);
-      m.setAttribute('aria-pressed', m === b);
-    });
-    principal.classList.remove('is-cambiando');
-    void principal.offsetWidth;
-    principal.classList.add('is-cambiando');
+  if (!p.imagen) return;
+  principal.addEventListener('pointermove', (e) => {
+    const r = principal.getBoundingClientRect();
+    principal.style.setProperty('--x', `${((e.clientX - r.left) / r.width) * 100}%`);
+    principal.style.setProperty('--y', `${((e.clientY - r.top) / r.height) * 100}%`);
   });
 }
 

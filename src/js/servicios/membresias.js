@@ -1,5 +1,5 @@
 // Ciclo de vida de la membresía usando Membresia, Entrega y Pago del diagrama.
-import { Membresia, Pago } from '../modelos/index.js';
+import { Membresia, Pago } from '../modelo/index.js';
 import { db } from '../datos/repositorio.js';
 
 const DIA = 86400000;
@@ -39,8 +39,10 @@ export async function ponerAlDia(m, { c, mascota, productos }) {
     if (m.cambioPendiente) {
       m.productoId = Number(m.cambioPendiente);
       m.cambioPendiente = null;
-      m.calcularPrecio(c, mascota, productos.find((p) => p.id === m.productoId));
     }
+    // Al renovar se recalcula con el plan y las tarifas vigentes (la administradora puede cambiarlas, RF21)
+    const producto = productos.find((p) => p.id === m.productoId);
+    if (n > 0 && mascota && producto?.tipoAlimento) m.calcularPrecio(c, mascota, producto);
     m.programarEntregas(inicio, c.diasEntreEntregas);
     const ultimo = m.pagos.at(-1);
     const pago = new Pago({ membresiaId: m.id, monto: m.precioMensual, metodo: ultimo?.metodo ?? 'yape', periodo: iso(inicio).slice(0, 7) });

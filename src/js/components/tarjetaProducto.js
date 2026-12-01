@@ -1,13 +1,13 @@
 import { carrito } from '../store.js';
 import { soles } from '../utils/formato.js';
-import { huella } from '../utils/huella.js';
+import { fotoProducto } from '../utils/foto.js';
 import { avisar } from '../utils/toast.js';
 
 // Componente "tarjeta de producto" (Figma 4:5). Recibe un objeto Producto con su Categoria.
 export const tarjetaProducto = (p, i = 0) => `
   <article class="tarjeta-producto reveal reveal--${(i % 4) + 1}">
     <a href="producto.html?id=${p.id}" class="tarjeta-producto__imagen" aria-label="Ver ${p.nombre}, ${p.presentacion}">
-      ${p.imagen ? `<img src="${p.imagen}" alt="" loading="lazy">` : huella()}
+      ${fotoProducto(p)}
     </a>
     <div class="tarjeta-producto__cuerpo">
       <p class="tarjeta-producto__categoria">${p.categoria.nombre}</p>

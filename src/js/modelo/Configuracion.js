@@ -15,4 +15,10 @@ export class Configuracion {
 
   get diasPorMes() { return this.membresia.diasPorMes; }
   get diasEntreEntregas() { return this.membresia.diasEntreEntregas; }
+
+  // Mismo formato que config.json (la administradora la guarda desde "Tarifas")
+  toJSON() {
+    const { costoPorEntrega, ...datos } = this;
+    return { ...datos, costoPorEntregaMembresia: costoPorEntrega };
+  }
 }

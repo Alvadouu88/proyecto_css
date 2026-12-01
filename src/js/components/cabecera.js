@@ -37,7 +37,12 @@ function itemsCuenta(movil = false) {
     return enlace({ href: 'registro.html#login', texto: 'Iniciar sesión', icono: 'bi-box-arrow-in-right' })
       + enlace({ href: 'registro.html', texto: 'Crear cuenta', icono: 'bi-person-plus' });
   }
+  // La administradora ve primero el acceso a su panel
+  const admin = s.rol === 'administradora'
+    ? enlace({ href: 'admin.html', texto: 'Panel de administración', icono: 'bi-speedometer2' })
+    : '';
   return `${movil ? '' : `<li><h2 class="dropdown-header">Hola, ${s.nombre.split(' ')[0]}</h2></li>`}`
+    + admin
     + cuenta.map(enlace).join('')
     + `<li class="${li}"><button type="button" class="${clase}" data-cerrar-sesion><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Cerrar sesión</button></li>`;
 }

@@ -21,10 +21,19 @@
     background: $crema;
     @include respond(sm) { aspect-ratio: 4 / 3; }
 
-    img { width: 100%; height: 100%; object-fit: contain; padding: 1rem; }
+    overflow: hidden;
+
+    // Fotos 4:3 (800 × 600): cubren el recuadro y se acercan un poco al pasar el cursor
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 500ms ease;
+    }
     .huella { width: 3rem; transition: transform 400ms $curva; }
   }
   &:hover .huella { transform: scale(1.15) rotate(-10deg); }
+  &:hover img { transform: scale(1.06); }
 
   &__cuerpo {
     display: flex;

@@ -1,12 +1,13 @@
 import '../main.js';
 import { Modal } from 'bootstrap';
-import { Direccion } from '../modelos/index.js';
+import { Direccion } from '../modelo/index.js';
 import { catalogo, configuracion } from '../datos/repositorio.js';
 import { pedidoDelCarrito, registrarPedido } from '../servicios/compra.js';
 import { usuarioActual, direccionesDe } from '../servicios/cuenta.js';
 import { carrito } from '../store.js';
 import { soles } from '../utils/formato.js';
 import { huella } from '../utils/huella.js';
+import { fotoProducto } from '../utils/foto.js';
 import { avisar } from '../utils/toast.js';
 
 const [todos, ajustes, usuario] = await Promise.all([catalogo(), configuracion(), usuarioActual()]);
@@ -88,7 +89,7 @@ function pintarLista() {
     const p = buscar(id);
     return `
       <li class="item-carrito" data-id="${id}">
-        <a href="producto.html?id=${id}" class="item-carrito__imagen" tabindex="-1" aria-hidden="true">${huella()}</a>
+        <a href="producto.html?id=${id}" class="item-carrito__imagen" tabindex="-1" aria-hidden="true">${fotoProducto(p)}</a>
         <div class="item-carrito__info">
           <a href="producto.html?id=${id}" class="item-carrito__nombre">${p.nombre}</a>
           <span class="item-carrito__presentacion">${p.presentacion} · ${soles(p.precio)} c/u</span>

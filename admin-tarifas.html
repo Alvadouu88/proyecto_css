@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Tarifas | Administración DancyPet</title>
+  <link rel="icon" href="img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <script type="module" src="/src/js/admin/tarifas.js"></script>
+</head>
+<body class="admin">
+  <aside class="lateral-admin offcanvas-lg offcanvas-start" tabindex="-1" id="lateralAdmin" aria-label="Menú de administración"></aside>
+
+  <div class="admin__principal">
+    <header class="admin-barra" id="barraAdmin"></header>
+
+    <main id="contenido" class="admin-contenido">
+      <div class="admin-cabecera">
+        <div>
+          <h1 class="admin-cabecera__titulo">Tarifas</h1>
+          <p class="admin-cabecera__subtitulo">Valores que usan el carrito y la calculadora de membresías. Los cambios se aplican a los pedidos nuevos y a las membresías desde su siguiente renovación.</p>
+        </div>
+      </div>
+
+      <form class="tarifas needs-validation" id="formTarifas" novalidate>
+        <div class="tarifas__campos">
+          <fieldset class="panel">
+            <legend class="panel__titulo"><i class="bi bi-truck me-2" aria-hidden="true"></i>Delivery de la tienda</legend>
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <label for="tGratis" class="form-label">Delivery gratis desde</label>
+                <div class="input-group"><span class="input-group-text">S/</span>
+                  <input id="tGratis" name="deliveryGratisDesde" type="number" class="form-control" min="0" step="1" required inputmode="decimal"></div>
+              </div>
+              <div class="col-sm-6">
+                <label for="tDelivery" class="form-label">Costo del delivery</label>
+                <div class="input-group"><span class="input-group-text">S/</span>
+                  <input id="tDelivery" name="costoDelivery" type="number" class="form-control" min="0" step="0.5" required inputmode="decimal"></div>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="panel">
+            <legend class="panel__titulo"><i class="bi bi-calendar2-heart me-2" aria-hidden="true"></i>Membresía</legend>
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <label for="tEntrega" class="form-label">Costo por entrega</label>
+                <div class="input-group"><span class="input-group-text">S/</span>
+                  <input id="tEntrega" name="costoPorEntrega" type="number" class="form-control" min="0" step="0.5" required inputmode="decimal"></div>
+                <div class="form-text">Se cobran 2 entregas al mes. Los premios van de regalo.</div>
+              </div>
+            </div>
+
+            <h3 class="tarifas__subtitulo">Precio por kilo según el tipo de alimento</h3>
+            <div class="row g-3" id="camposTipos"></div>
+
+            <h3 class="tarifas__subtitulo">Ración diaria por tamaño <span>(gramos por cada kg de peso)</span></h3>
+            <div class="row g-3" id="camposTamanos"></div>
+
+            <h3 class="tarifas__subtitulo">Ajuste por etapa de vida <span>(1 = sin ajuste)</span></h3>
+            <div class="row g-3" id="camposEtapas"></div>
+          </fieldset>
+        </div>
+
+        <!-- Vista previa -->
+        <aside class="tarifas__vista panel" aria-labelledby="vista-titulo">
+          <h2 class="panel__titulo" id="vista-titulo">Así queda</h2>
+          <div id="vistaPrevia" aria-live="polite"></div>
+          <div class="d-grid gap-2 mt-3">
+            <button type="submit" class="btn btn-primary">Guardar tarifas</button>
+            <button type="button" class="btn btn-link btn-sm" id="btnRestaurar">Restaurar valores originales</button>
+          </div>
+        </aside>
+      </form>
+    </main>
+  </div>
+</body>
+</html>

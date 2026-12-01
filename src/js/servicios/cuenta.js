@@ -1,5 +1,5 @@
 // Operaciones de cuenta: usan Usuario y Direccion del diagrama.
-import { Usuario, Direccion } from '../modelos/index.js';
+import { Usuario, Direccion } from '../modelo/index.js';
 import { db } from '../datos/repositorio.js';
 import { sesion } from '../store.js';
 

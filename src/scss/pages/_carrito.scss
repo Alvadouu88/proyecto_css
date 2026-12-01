@@ -101,8 +101,10 @@
     place-items: center;
     aspect-ratio: 1;
     border-radius: $radio;
+    overflow: hidden;
     background: $crema;
     .huella { width: 1.6rem; }
+    img { width: 100%; height: 100%; object-fit: cover; }
   }
 
   &__info { grid-area: info; min-width: 0; display: grid; }

@@ -1,6 +1,6 @@
 import '../main.js';
 import { Modal } from 'bootstrap';
-import { Mascota, Membresia, Direccion } from '../modelos/index.js';
+import { Mascota, Membresia, Direccion } from '../modelo/index.js';
 import { db, catalogo, configuracion } from '../datos/repositorio.js';
 import { usuarioActual, direccionesDe } from '../servicios/cuenta.js';
 import { membresiasDe, vigenteDe, contratar, proximaRenovacion } from '../servicios/membresias.js';

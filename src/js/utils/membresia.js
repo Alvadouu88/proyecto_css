@@ -1,4 +1,4 @@
-// Utilidades de formato para la membresía. El cálculo del precio está en modelos/Membresia.js.
+// Utilidades de formato para la membresía. El cálculo del precio está en modelo/Membresia.js.
 
 // 3 → "3 tazas", 1.5 → "1 ½ tazas", 0.75 → "¾ de taza" (redondeado al cuarto más cercano)
 export function tazasTexto(tazas) {

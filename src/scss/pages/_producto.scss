@@ -21,35 +21,46 @@
   gap: .75rem;
 
   &__principal {
+    position: relative;
     display: grid;
     place-items: center;
     aspect-ratio: 1;
+    margin: 0;
+    overflow: hidden;
     border-radius: $radio-xl;
     background: $crema;
 
     .huella { width: 28%; }
-    &.is-cambiando .huella { animation: entrar 400ms $curva; }
+
+    // Con foto: proporción 4:3 y lupa que sigue al cursor (--x, --y desde JS)
+    &--foto {
+      aspect-ratio: 4 / 3;
+      cursor: zoom-in;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform-origin: var(--x, 50%) var(--y, 50%);
+        transition: transform 300ms ease;
+      }
+      @media (hover: hover) {
+        &:hover img { transform: scale(1.8); }
+        &:hover .galeria__ayuda { opacity: 0; }
+      }
+    }
   }
 
-  &__miniaturas {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: .75rem;
-  }
-
-  &__mini {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 1;
-    padding: 0;
-    border: 2px solid transparent;
-    border-radius: $radio-lg;
-    background: $crema;
-    transition: border-color $duracion ease, transform $duracion $curva;
-
-    .huella { width: 35%; }
-    &:hover { transform: translateY(-3px); }
-    &.is-activa { border-color: $ciruela; background: #fff; }
+  &__ayuda {
+    position: absolute;
+    inset: auto .75rem .75rem auto;
+    padding: .25rem .7rem;
+    border-radius: $radio-pill;
+    background: rgba(#fff, .9);
+    font-size: .75rem;
+    color: $tinta;
+    transition: opacity $duracion ease;
+    @media (hover: none) { display: none; }
   }
 }
 
